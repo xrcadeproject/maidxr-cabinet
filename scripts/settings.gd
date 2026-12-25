@@ -60,6 +60,8 @@ func _add_rows() -> void:
 	_page.AddTab("Touch and buttons")
 	_page.AddNumber("touch_offset_mm", "Touch height", 0, -20, 30, 1, "mm")
 	_page.SetHint("touch_offset_mm", "Higher reacts before the hand reaches the glass.")
+	if XRCade.Has("hands_row"):
+		_page.AddRows("hands")
 	_page.AddHeader("Button keys")
 	_page.AddRows("button_keys")
 	_page.AddRows("io_board")

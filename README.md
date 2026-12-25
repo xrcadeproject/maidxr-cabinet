@@ -87,10 +87,12 @@ godot --xr-mode off --path . --script tools/render-thumbnails.gd -- --scene=res:
 
 ## Release
 
-1. Raise `version` in `manifest.json` and add it to [CHANGELOG.md](CHANGELOG.md).
-2. Commit, then push a tag with the same version: `git tag v1.0.1` and `git push origin main v1.0.1`.
+Every push to `main` makes a preview, for players who chose the preview channel. For a release:
 
-The workflow builds `washer.xrcade` and `xrcade.json` and puts them into a release.
+1. Describe the changes below `## Unreleased` in `CHANGELOG.md`. Raise `min_api` in `manifest.json` when the cabinet uses something newer.
+2. On GitHub, open **Actions**, **Release**, **Run workflow**, choose **release** and type the version, such as `1.0.1`.
+
+The workflow sets the version, makes the package and the release. Players get it as an update.
 
 ## License
 

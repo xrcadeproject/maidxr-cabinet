@@ -1,12 +1,18 @@
 extends Node
 
 var notes: Dictionary = {}
+# Buttons and touch areas by group and name, as targets() writes them.
+var _areas: Dictionary = {}
 
 @onready var _cabinet: Node = get_parent()
 @onready var _game_notes: GameNotes = $"../GameNotes"
 
 
 func _ready() -> void:
+	for group: Node in _cabinet.get_children():
+		for area: Node in group.get_children():
+			if area is Area3D:
+				_areas["%s/%s" % [group.name, area.name]] = area
 	_game_notes.changed.connect(_on_changed)
 
 
@@ -38,8 +44,8 @@ func _on_changed(changed: Array[Dictionary]) -> void:
 
 
 func _set_note(path: String, kind: String) -> void:
-	var area: Area3D = _cabinet.get_node_or_null(path) as Area3D
-	if area != null:
+	var area: Variant = _areas.get(path)
+	if is_instance_valid(area):
 		XRCade.SetNote(area, kind)
 
 

@@ -24,6 +24,14 @@ func _run() -> void:
 	await process_frame
 	var game_notes: Node = cabinet.get_node("GameNotes")
 	var notes: Node = cabinet.get_node("Notes")
+	var missing: Array[String] = []
+	for player: int in [1, 2]:
+		for area: String in ["A", "B", "C", "D", "E"]:
+			for place: int in 8:
+				for path: String in notes_script.targets({"player": player, "area": area, "place": place}):
+					if notes._areas.get(path) != cabinet.get_node_or_null(path) or not notes._areas.has(path):
+						missing.append(path)
+	check(missing.is_empty(), "every target is a button or cell of the cabinet %s" % [missing])
 	var shown: Array[Dictionary] = [
 		{"id": 1, "player": 1, "kind": "tap", "area": "B", "place": 2, "width": 1},
 		{"id": 2, "player": 1, "kind": "hold", "area": "B", "place": 2, "width": 1},

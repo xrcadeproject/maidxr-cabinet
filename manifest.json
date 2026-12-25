@@ -6,6 +6,7 @@
   "author": "XRCade",
   "version": "1.0.0",
   "min_api": 4,
+  "description": "Two player cabinet with round screens, eight lit buttons each and a card reader",
   "scene": "washer_cab.tscn",
   "thumbnail": "thumbnail.png",
   "width": 1.95

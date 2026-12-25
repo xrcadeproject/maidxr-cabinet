@@ -10,7 +10,7 @@ A cabinet for two players for [XRCade](https://github.com/xrcadeproject/xrcade):
 2. Paste `https://github.com/xrcadeproject/maidxr-cabinet` and confirm.
 3. Open the page **MaiDXR** on the settings panel. On the tab **Game**, press **Choose…** next to **Program** and pick your game.
 
-You can also download `washer.xrcade` from the [releases](https://github.com/xrcadeproject/maidxr-cabinet/releases) and drop it onto the XRCade window.
+XRCade comes with this cabinet, so you need this only when you removed it. Under its id, XRCade takes the cabinet only from this repository. A `washer.xrcade` from another place is refused.
 
 ## Settings
 

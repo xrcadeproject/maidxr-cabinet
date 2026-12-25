@@ -1,6 +1,6 @@
 [gd_scene format=4 uid="uid://d4k8e0tnj8xvx"]
 
-[ext_resource type="Material" uid="uid://dmtwdx3xhad0e" path="res://mods/washer/materials/washer_display_material.tres" id="3_em3hs"]
+[ext_resource type="Material" path="res://mods/washer/materials/washer_display_material.tres" id="3_em3hs"]
 [ext_resource type="Script" path="res://mods/washer/scripts/touch_panel.gd" id="5_em5tn"]
 [ext_resource type="Script" path="res://mods/washer/scripts/touch_cell.gd" id="5_if7sb"]
 [ext_resource type="Script" uid="uid://efd56ivb6oug" path="res://addons/gpu_capture/process_capture.gd" id="5_m3qyu"]

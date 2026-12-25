@@ -1,0 +1,4 @@
+# Written by tools/build-model.py for tools/import-model.gd
+meshes.bin
+meshes.json
+*.blend1

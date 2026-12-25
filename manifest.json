@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "type": "cabinet",
+  "id": "washer",
+  "name": "MaiDXR",
+  "author": "XRCade",
+  "version": "1.0.0",
+  "min_api": 4,
+  "scene": "washer_cab.tscn",
+  "thumbnail": "thumbnail.png",
+  "width": 1.95
+}

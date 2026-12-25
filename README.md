@@ -1,0 +1,95 @@
+# MaiDXR cabinet for XRCade
+
+![MaiDXR cabinet](thumbnail.png)
+
+A cabinet for two players for [XRCade](https://github.com/xrcadeproject/xrcade): two round screens with 34 touch areas and eight buttons each, their lights, a light box on top, a camera and card readers. The game is not included and runs as its own Windows program.
+
+## Install
+
+1. Open XRCade and go to **Cabinets > Add from GitHub**.
+2. Paste `https://github.com/xrcadeproject/maidxr-cabinet` and confirm.
+3. Open the page **MaiDXR** on the settings panel. On the tab **Game**, press **Choose…** next to **Program** and pick your game.
+
+You can also download `washer.xrcade` from the [releases](https://github.com/xrcadeproject/maidxr-cabinet/releases) and drop it onto the XRCade window.
+
+## Settings
+
+| Tab | What is there |
+|---|---|
+| Controls | Buttons that hold a key of the game: 1 to 4, Enter, select, Test, Service and Coin. The operator buttons can also go over the USB I/O board |
+| Game | Program, capture frame limit, camera, card reader, serial ports |
+| Touch and buttons | Height of the touch areas above the glass, and all keys |
+| Visuals | Picture, screen layout, fit of the play field, idle screen, brightness of the lights, reflections |
+
+**Screen layout** decides who sees what. *Mirrored* shows the whole window on both screens. *Split* shows the left half to player 1 and the right half to player 2. *Automatic* picks one by the shape of the window.
+
+The values are saved in the section `washer` of XRCade's settings file.
+
+## Serial ports
+
+XRCade answers the game's ports inside the game. The PC needs no COM port and no driver.
+
+| Port in the game | Device | Legacy COM port |
+|---|---|---|
+| `COM3` | Touch panel, player 1 | `COM5` |
+| `COM4` | Touch panel, player 2 | `COM6` |
+| `COM21` | Lights, player 1 | `COM51` |
+| `COM23` | Lights, player 2 | `COM53` |
+
+The game has to open these ports itself. If a loader emulates touch or lights, turn that off. The legacy ports are only for a pair of virtual COM ports in place of the hook.
+
+The light box on top is white. It follows the game when the game's profile names the function for it, with two LEDs, see [game-state.md](https://github.com/xrcadeproject/xrcade/blob/main/docs/game-state.md).
+
+## Several players
+
+- **At one cabinet:** players in the same XRCade room can stand at both sides while one PC runs the game.
+- **At two cabinets (in-store connect):** two PCs with a game each play together as in one store. In the test menu, set the machine group to ON on both and make exactly one of them the standard machine. Start that one first.
+
+Both are described in [playing-together.md](https://github.com/xrcadeproject/xrcade/blob/main/docs/playing-together.md).
+
+## Develop
+
+The repository is the folder `mods/washer` of an XRCade checkout:
+
+```
+git clone https://github.com/xrcadeproject/xrcade
+cd xrcade
+git clone https://github.com/xrcadeproject/maidxr-cabinet mods/washer
+dotnet build
+godot --headless --xr-mode off --path . --import
+```
+
+Start XRCade from the Godot editor. The cabinet is in the list at once, and it is used in place of an installed one.
+
+| Folder | What is there |
+|---|---|
+| `washer_cab.tscn` | The cabinet |
+| `scripts` | `touch_*` touch panels, `light_*` and `button_lights` light boards, `glow` and `top_light` lights of the body, `screens`, `settings`, `visitors` players on other PCs |
+| `materials`, `meshes`, `textures` | Look of the cabinet |
+| `source`, `tools` | Blender source and the scripts that make the meshes. Not in the package |
+| `tests` | Tests. Not in the package |
+
+Everything is GDScript. What GDScript cannot do comes from XRCade's [API](https://github.com/xrcadeproject/xrcade/blob/main/docs/api.md). If something is missing there, add it to XRCade for all cabinets.
+
+The tests need no game and no headset:
+
+```
+godot --headless --xr-mode off --path . --script res://mods/washer/tests/serial_test.gd
+```
+
+After a change of the look, make a new picture for the menus:
+
+```
+godot --xr-mode off --path . --script tools/render-thumbnails.gd -- --scene=res://mods/washer/washer_cab.tscn --out=mods/washer/thumbnail.png
+```
+
+## Release
+
+1. Raise `version` in `manifest.json` and add it to [CHANGELOG.md](CHANGELOG.md).
+2. Commit, then push a tag with the same version: `git tag v1.0.1` and `git push origin main v1.0.1`.
+
+The workflow builds `washer.xrcade` and `xrcade.json` and puts them into a release.
+
+## License
+
+[GPL-3.0](LICENSE)

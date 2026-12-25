@@ -87,6 +87,8 @@ godot --xr-mode off --path . --script tools/render-thumbnails.gd -- --scene=res:
 
 ## Release
 
+The rules for commits and version numbers are in [CONTRIBUTING.md](CONTRIBUTING.md).
+
 Every push to `main` makes a preview, for players who chose the preview channel. For a release:
 
 1. Describe the changes below `## Unreleased` in `CHANGELOG.md`. Raise `min_api` in `manifest.json` when the cabinet uses something newer.

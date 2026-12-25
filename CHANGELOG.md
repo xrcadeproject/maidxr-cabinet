@@ -1,5 +1,7 @@
 # Changelog
 
+## Unreleased
+
 ## 1.0.0
 
 First release as a package of its own. Before, MaiDXR was a part of XRCade.

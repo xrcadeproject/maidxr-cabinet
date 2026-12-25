@@ -23,6 +23,8 @@ You can also download `washer.xrcade` from the [releases](https://github.com/xrc
 
 **Screen layout** decides who sees what. *Mirrored* shows the whole window on both screens. *Split* shows the left half to player 1 and the right half to player 2. *Automatic* picks one by the shape of the window.
 
+For two players, set up the game itself for two players and open its window twice as wide as for one, for example 1080 x 960 instead of 540 x 960. In a tall window the two pictures are cut off.
+
 The values are saved in the section `washer` of XRCade's settings file.
 
 ## Serial ports
@@ -36,7 +38,7 @@ XRCade answers the game's ports inside the game. The PC needs no COM port and no
 | `COM21` | Lights, player 1 | `COM51` |
 | `COM23` | Lights, player 2 | `COM53` |
 
-The game has to open these ports itself. If a loader emulates touch or lights, turn that off. The legacy ports are only for a pair of virtual COM ports in place of the hook.
+The game has to open these ports itself. `DummyTouchPanel` in the game's settings has to be 0: with 1, held touches flicker. If a loader emulates touch or lights, turn that off. The legacy ports are only for a pair of virtual COM ports in place of the hook.
 
 The light box on top is white. It follows the game when the game's profile names the function for it, with two LEDs, see [game-state.md](https://github.com/xrcadeproject/xrcade/blob/main/docs/game-state.md).
 
@@ -49,12 +51,12 @@ Both are described in [playing-together.md](https://github.com/xrcadeproject/xrc
 
 ## Develop
 
-The repository is the folder `mods/washer` of an XRCade checkout:
+The repository is the folder `mods/washer` of an XRCade checkout. `get-cabinets.ps1` clones it there, together with the other cabinet:
 
 ```
 git clone https://github.com/xrcadeproject/xrcade
 cd xrcade
-git clone https://github.com/xrcadeproject/maidxr-cabinet mods/washer
+./tools/get-cabinets.ps1 -Source
 dotnet build
 godot --headless --xr-mode off --path . --import
 ```

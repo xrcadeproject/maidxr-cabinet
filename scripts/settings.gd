@@ -5,12 +5,7 @@ const Glow := preload("res://mods/washer/scripts/glow.gd")
 const LightBoard := preload("res://mods/washer/scripts/light_board.gd")
 const Screens := preload("res://mods/washer/scripts/screens.gd")
 
-const LAYOUTS := ["Mirrored", "Split", "Automatic"]
-
-# All of them are in the menu, whether or not the model has them.
-const BUTTONS := ["key_button_1", "key_button_2", "key_button_3", "key_button_4", "key_enter", "key_select", "key_select_p2"]
-
-@onready var _page: CabinetPage = $"../Settings"
+@onready var _page: CabinetSettings = $"../Settings"
 @onready var _screens: Screens = $"../DisplayManager"
 @onready var _fit: GameCircleFit = $"../CircleFit"
 @onready var _glow: Glow = $"../Glow"
@@ -32,67 +27,61 @@ func _ready() -> void:
 		for light: Light3D in [board.body_light, board.display_light, board.side_light]:
 			_light_energy[light] = light.light_energy
 	_probe_intensity = _probe.intensity
-	_add_settings()
-	_lay_out()
-	_page.page_changed.connect(_apply)
+	_add_rows()
+	_page.setting_changed.connect(func(_name: String, _value: Variant) -> void: _apply())
 	_apply()
 
 
-func _add_settings() -> void:
-	_page.AddKey("key_button_1", "Button 1", "VK_1")
-	_page.AddKey("key_button_2", "Button 2", "VK_0")
-	_page.AddKey("key_button_3", "Button 3", "RETURN")
-	_page.AddKey("key_button_4", "Button 4", "RETURN")
-	_page.AddKey("key_enter", "Enter", "RETURN")
-	_page.AddKey("key_select", "Player 1 select", "VK_3")
-	_page.AddKey("key_select_p2", "Player 2 select", "MULTIPLY")
-	_page.AddKey("key_test", "Test", "F1")
-	_page.AddKey("key_service", "Service", "F2")
-	_page.AddKey("key_coin", "Coin", "F3")
+func _add_rows() -> void:
+	_page.AddTab("Controls")
+	# All of them are in the menu, whether or not the model has them.
+	_page.AddButton("key_button_1", "Button 1", "VK_1", "")
+	_page.AddButton("key_button_2", "Button 2", "VK_0", "")
+	_page.AddButton("key_button_3", "Button 3", "RETURN", "")
+	_page.AddButton("key_button_4", "Button 4", "RETURN", "")
+	_page.AddButton("key_enter", "Enter", "RETURN", "")
+	_page.AddButton("key_select", "Player 1 select", "VK_3", "")
+	_page.AddButton("key_select_p2", "Player 2 select", "MULTIPLY", "")
+	_page.AddRows("hold_keys")
+	_page.AddHeader("Operator buttons")
+	_page.AddButton("key_test", "Test", "F1", "Test")
+	_page.AddButton("key_service", "Service", "F2", "Service")
+	_page.AddButton("key_coin", "Coin", "F3", "Coin")
+	_page.AddRows("buttons")
 
+	_page.AddTab("Game")
+	_page.AddRows("program")
+	_page.AddRows("frame_limit")
 	_page.AddBool("camera", "Camera", true)
-	_page.SetDetails("camera", {"hint": "The camera above the arrow buttons takes the game's photos. Restart the game after a change."})
-	_page.AddNumber("touch_offset_mm", "Touch height", 0, -20, 30, 1, "mm")
-	_page.SetDetails("touch_offset_mm", {"hint": "Higher reacts before the hand reaches the glass."})
+	_page.SetHint("camera", "The camera above the arrow buttons takes the game's photos. Restart the game after a change.")
+	_page.AddRows("card_reader")
+	_page.AddRows("serial_ports")
 
-	_page.AddChoice("screen_layout", "Screen layout", LAYOUTS, "Automatic")
-	_page.SetDetails("screen_layout", {"saved_as_number": true,
-			"hint": "Mirrored shows the game on both screens. Split shows the left half to player 1 and the right half to player 2. Automatic decides by the window shape."})
+	_page.AddTab("Touch and buttons")
+	_page.AddNumber("touch_offset_mm", "Touch height", 0, -20, 30, 1, "mm")
+	_page.SetHint("touch_offset_mm", "Higher reacts before the hand reaches the glass.")
+	_page.AddHeader("Button keys")
+	_page.AddRows("button_keys")
+	_page.AddRows("io_board")
+
+	_page.AddTab("Visuals")
+	_page.AddHeader("Screen")
+	_page.AddRows("picture")
+	_page.AddNumberedChoice("screen_layout", "Screen layout", ["Mirrored", "Split", "Automatic"], Screens.Layout.AUTOMATIC)
+	_page.SetHint("screen_layout", "Mirrored shows the game on both screens. Split shows the left half to player 1 and the right half to player 2. Automatic decides by the window shape.")
 	_page.AddBool("fit_picture", "Fit play field to the opening", true)
 	_page.AddNumber("idle_timeout", "Idle screen after", 5, 0, 60, 1, "s")
-	_page.SetDetails("idle_timeout", {"min_text": "Never", "hint": "How long the last picture stays when the game sends no frames."})
-
+	_page.SetMinText("idle_timeout", "Never")
+	_page.SetHint("idle_timeout", "How long the last picture stays when the game sends no frames.")
+	_page.AddHeader("Lights")
 	_page.AddBool("lights", "Cabinet lights", true)
 	_page.AddNumber("button_brightness", "Button brightness", 1.5, 0, 4, 0.1, "x")
-	_page.SetDetails("button_brightness", {"enabled_by": "lights"})
+	_page.SetNeeds("button_brightness", "lights")
 	_page.AddNumber("cabinet_light_brightness", "Body and screen brightness", 1, 0, 4, 0.1, "x")
-	_page.SetDetails("cabinet_light_brightness", {"enabled_by": "lights"})
+	_page.SetNeeds("cabinet_light_brightness", "lights")
+	_page.AddHeader("Surfaces")
 	_page.AddNumber("reflections", "Reflections", 1, 0, 2, 0.1, "x")
-	_page.SetDetails("reflections", {"min_text": "Off"})
-
-
-func _lay_out() -> void:
-	var rows: Array = [{"tab": "Controls"}]
-	for button: String in BUTTONS:
-		rows.append({"hold_key": button})
-	rows.append_array([
-		{"header": "Operator buttons"},
-		{"operator_button": "key_test", "board": "Test"},
-		{"operator_button": "key_service", "board": "Service"},
-		{"operator_button": "key_coin", "board": "Coin"},
-		{"rows": "operator_input"},
-		{"tab": "Game"},
-		{"rows": "program"}, {"rows": "frame_limit"}, "camera", {"rows": "card_reader"}, {"rows": "serial"},
-		{"tab": "Touch and buttons"},
-		"touch_offset_mm", {"header": "Button keys"}])
-	rows.append_array(BUTTONS)
-	rows.append_array([
-		"key_test", "key_service", "key_coin", {"rows": "io_board"},
-		{"tab": "Visuals"},
-		{"header": "Screen"}, {"rows": "picture"}, "screen_layout", "fit_picture", "idle_timeout",
-		{"header": "Lights"}, "lights", "button_brightness", "cabinet_light_brightness",
-		{"header": "Surfaces"}, "reflections"])
-	_page.SetLayout(rows)
+	_page.SetMinText("reflections", "Off")
 
 
 func _apply() -> void:
@@ -119,4 +108,4 @@ func _apply() -> void:
 	_screens.apply_textures()
 	_screens.idle_timeout = _page.GetValue("idle_timeout")
 	_fit.Enabled = _page.GetValue("fit_picture")
-	_screens.screen_layout = LAYOUTS.find(_page.GetValue("screen_layout")) as Screens.Layout
+	_screens.screen_layout = _page.GetValue("screen_layout") as Screens.Layout

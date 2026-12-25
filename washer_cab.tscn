@@ -13,7 +13,7 @@
 [ext_resource type="Script" uid="uid://cclu2bvt4fl1v" path="res://Scripts/Serial/SerialEndpoint.cs" id="7_serial"]
 [ext_resource type="Script" path="res://mods/washer/scripts/glow.gd" id="15_glow"]
 [ext_resource type="Script" path="res://Scripts/Api/GameSerialPort.cs" id="api_port"]
-[ext_resource type="Script" path="res://Scripts/Api/CabinetPage.cs" id="api_page"]
+[ext_resource type="Script" path="res://Scripts/Api/CabinetSettings.cs" id="api_page"]
 [ext_resource type="Script" path="res://Scripts/Api/SharedGame.cs" id="api_shared"]
 [ext_resource type="Script" path="res://Scripts/GameState/GameLeds.cs" id="api_leds"]
 [ext_resource type="Script" path="res://Scripts/GameState/GameStateSource.cs" id="13_gamestate"]
@@ -1295,7 +1295,7 @@ OpeningRadius = 0.2615
 
 [node name="Settings" type="Node" parent="." unique_id=902117364 node_paths=PackedStringArray("Capture")]
 script = ExtResource("api_page")
-PageIcon = "circle-box-outline"
+PageIcon = "Box"
 PageOrder = 100
 EnglishNumbers = true
 Capture = NodePath("../GameCapture")

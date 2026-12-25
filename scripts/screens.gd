@@ -21,7 +21,7 @@ const WHOLE := Rect2(0, 0, 1, 1)
 
 ## The ProcessCapture node. While a game of another PC shows here, its picture.
 @export var capture: Node
-@export var page: CabinetPage
+@export var page: CabinetSettings
 ## Places the picture so the play field sits in the round opening.
 @export var fit: GameCircleFit
 @export var display_p1: MeshInstance3D

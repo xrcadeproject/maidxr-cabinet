@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+
+- Game notes reach the buttons and touch cells.
+- Sticky hands, touch area and note haptics need XRCade API 5.
+
 ## 1.0.0
 
 First release as a package of its own. Before, MaiDXR was a part of XRCade.

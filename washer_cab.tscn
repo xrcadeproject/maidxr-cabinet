@@ -16,10 +16,12 @@
 [ext_resource type="Script" path="res://Scripts/Api/CabinetSettings.cs" id="api_page"]
 [ext_resource type="Script" path="res://Scripts/Api/SharedGame.cs" id="api_shared"]
 [ext_resource type="Script" path="res://Scripts/GameState/GameLeds.cs" id="api_leds"]
+[ext_resource type="Script" path="res://Scripts/GameState/GameNotes.cs" id="api_notes"]
 [ext_resource type="Script" path="res://Scripts/GameState/GameStateSource.cs" id="13_gamestate"]
 [ext_resource type="Script" path="res://Scripts/Cabinets/GameCircleFit.cs" id="14_fit"]
 [ext_resource type="Script" path="res://Scripts/GameCamera/GameCamera.cs" id="16_gamecamera"]
 [ext_resource type="Script" path="res://mods/washer/scripts/visitors.gd" id="17_link"]
+[ext_resource type="Script" path="res://mods/washer/scripts/notes.gd" id="notes_script"]
 [ext_resource type="ArrayMesh" path="res://mods/washer/meshes/cap.res" id="mesh_cap"]
 [ext_resource type="Material" path="res://mods/washer/materials/washer_cab_material.tres" id="mat_washer_cab"]
 [ext_resource type="ArrayMesh" path="res://mods/washer/meshes/base.res" id="mesh_base"]
@@ -1247,6 +1249,12 @@ Endpoint = SubResource("Resource_light_p2")
 
 [node name="TopLeds" type="Node" parent="."]
 script = ExtResource("api_leds")
+
+[node name="GameNotes" type="Node" parent="."]
+script = ExtResource("api_notes")
+
+[node name="Notes" type="Node" parent="."]
+script = ExtResource("notes_script")
 
 [node name="Glow" type="Node" parent="." node_paths=PackedStringArray("player1", "player2", "top_leds")]
 script = ExtResource("15_glow")

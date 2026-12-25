@@ -1,0 +1,65 @@
+extends Node
+
+var notes: Dictionary = {}
+
+@onready var _cabinet: Node = get_parent()
+@onready var _game_notes: GameNotes = $"../GameNotes"
+
+
+func _ready() -> void:
+	_game_notes.changed.connect(_on_changed)
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(_game_notes) and _game_notes.changed.is_connected(_on_changed):
+		_game_notes.changed.disconnect(_on_changed)
+	for path: String in notes:
+		_set_note(path, "")
+	notes.clear()
+
+
+func _on_changed(changed: Array[Dictionary]) -> void:
+	var next: Dictionary = {}
+	for note: Dictionary in changed:
+		var kind: String = String(note.get("kind", ""))
+		if kind != "tap" and kind != "hold":
+			continue
+		for path: String in targets(note):
+			if kind == "hold" or next.get(path, "") != "hold":
+				next[path] = kind
+	for path: String in notes:
+		var kind: String = next.get(path, "")
+		if notes[path] != kind:
+			_set_note(path, kind)
+	for path: String in next:
+		if not notes.has(path):
+			_set_note(path, next[path])
+	notes = next
+
+
+func _set_note(path: String, kind: String) -> void:
+	var area: Area3D = _cabinet.get_node_or_null(path) as Area3D
+	if area != null:
+		XRCade.SetNote(area, kind)
+
+
+static func targets(note: Dictionary) -> Array[String]:
+	var result: Array[String] = []
+	var player: int = int(note.get("player", 0))
+	var place: int = int(note.get("place", -1))
+	if player < 1 or player > 2 or place < 0 or place > 7:
+		return result
+	var area: String = String(note.get("area", ""))
+	var number: int = place + 1
+	match area:
+		"A":
+			result.append("Button Hitbox P%d/Button Hitbox %d" % [player, number])
+			result.append("Touch Hitbox P%d/A%d" % [player, number])
+		"B", "E":
+			result.append("Touch Hitbox P%d/%s%d" % [player, area, number])
+		"C":
+			result.append("Touch Hitbox P%d/C1" % player)
+			result.append("Touch Hitbox P%d/C2" % player)
+		"D":
+			result.append("Touch Hitbox P%d/D%d" % [player, number])
+	return result

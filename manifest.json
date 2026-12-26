@@ -4,7 +4,7 @@
   "id": "washer",
   "name": "MaiDXR",
   "author": "XRCade",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "min_api": 5,
   "description": "Two player cabinet with round screens, eight lit buttons each and a card reader",
   "scene": "washer_cab.tscn",

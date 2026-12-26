@@ -245,7 +245,7 @@ mesh = ExtResource("mesh_hf")
 surface_material_override/0 = ExtResource("mat_washer_cab")
 
 [node name="GroundPlate" type="MeshInstance3D" parent="." unique_id=1936246219]
-transform = Transform3D(1.2, 0, 0, 0, 1, 0, 0, 0, 1.4360808, 0, 0, 0.844290636)
+transform = Transform3D(1.2, 0, 0, 0, 1, 0, 0, 0, 1.4360808, 0, 0, 1.167290636)
 mesh = ExtResource("mesh_groundplate")
 surface_material_override/0 = ExtResource("mat_washer_floor_mat")
 

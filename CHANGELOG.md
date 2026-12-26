@@ -11,7 +11,7 @@
 ### Changed
 
 - **Cabinet lights** is off until you turn it on. The game picture stays on. Off now also covers the small lamps that stayed lit.
-- The floor mat is larger.
+- The floor mat is larger and lies in front of the cabinet, so none of it is hidden.
 
 ### Fixed
 

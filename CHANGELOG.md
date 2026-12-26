@@ -6,6 +6,16 @@
 
 - Game notes reach the buttons and touch cells.
 - Sticky hands, touch area and note haptics need XRCade API 5.
+- The plate above the camera shows the MaiDXR artwork.
+
+### Changed
+
+- **Cabinet lights** is off until you turn it on. The game picture stays on. Off now also covers the small lamps that stayed lit.
+- The floor mat is larger.
+
+### Fixed
+
+- The floor mat shows the whole artwork. A part was cut off.
 
 ## 1.0.0
 

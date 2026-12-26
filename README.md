@@ -19,7 +19,7 @@ XRCade comes with this cabinet, so you need this only when you removed it. Under
 | Controls | Buttons that hold a key of the game: 1 to 4, Enter, select, Test, Service and Coin. The operator buttons can also go over the USB I/O board |
 | Game | Program, capture frame limit, camera, card reader, serial ports |
 | Touch and buttons | Height of the touch areas above the glass, whether hands stop at the cabinet, and all keys |
-| Visuals | Picture, screen layout, fit of the play field, idle screen, brightness of the lights, reflections |
+| Visuals | Picture, screen layout, fit of the play field, idle screen, cabinet lights on or off (off at first) and their brightness, reflections |
 
 **Screen layout** decides who sees what. *Mirrored* shows the whole window on both screens. *Split* shows the left half to player 1 and the right half to player 2. *Automatic* picks one by the shape of the window.
 

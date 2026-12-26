@@ -6,12 +6,13 @@ uniform sampler2DArray detail : filter_linear_mipmap, repeat_enable; // as in wa
 uniform sampler2D baked : filter_linear_mipmap, repeat_disable;
 
 const vec2 HALF = vec2(0.9526, 0.3980); // metres
+const vec2 CENTRE = vec2(0.0, -0.19375); // the mesh is not centred on its origin
 const float HEM = 0.004;
 
 varying vec2 at;
 
 void vertex() {
-	at = VERTEX.xz;
+	at = VERTEX.xz - CENTRE;
 }
 
 void fragment() {

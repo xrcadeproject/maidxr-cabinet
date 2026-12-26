@@ -50,6 +50,11 @@ func show_top_from_elsewhere(colors: PackedVector3Array) -> void:
 	_refresh()
 
 
+## Turns everything that glows on or off, also the lamps no game level reaches.
+func set_master(on: bool) -> void:
+	_set_all(&"light_master", 1.0 if on else 0.0)
+
+
 # Once a frame, however many lights changed.
 func _refresh() -> void:
 	set_process(true)
@@ -81,6 +86,7 @@ func _process(delta: float) -> void:
 
 # The materials are shared with the next instance of the scene: hand them back as they were saved.
 func _exit_tree() -> void:
+	set_master(false)
 	_written.clear()
 	_write(Vector2.ONE, Vector2.ONE, Vector2.ONE, 1.0, Vector3.ONE, Vector3.ONE)
 	_written.clear()

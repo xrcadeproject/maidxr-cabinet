@@ -76,7 +76,7 @@ func _add_rows() -> void:
 	_page.SetMinText("idle_timeout", "Never")
 	_page.SetHint("idle_timeout", "How long the last picture stays when the game sends no frames.")
 	_page.AddHeader("Lights")
-	_page.AddBool("lights", "Cabinet lights", true)
+	_page.AddBool("lights", "Cabinet lights", false)
 	_page.AddNumber("button_brightness", "Button brightness", 1.5, 0, 4, 0.1, "x")
 	_page.SetNeeds("button_brightness", "lights")
 	_page.AddNumber("cabinet_light_brightness", "Body and screen brightness", 1, 0, 4, 0.1, "x")
@@ -103,6 +103,7 @@ func _apply() -> void:
 	for board in _boards:
 		board.set_button_emission(_page.GetValue("button_brightness") if lights_on else 0.0)
 	_glow.brightness = brightness if lights_on else 0.0
+	_glow.set_master(lights_on)
 
 	_camera.Enabled = _page.GetValue("camera")
 	_probe.intensity = _probe_intensity * _page.GetValue("reflections")

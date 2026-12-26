@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://mods/washer/scripts/screens.gd" id="8_maidisp"]
 [ext_resource type="Texture2D" path="res://mods/washer/textures/WasherIdle.png" id="9_idle"]
 [ext_resource type="Material" path="res://mods/washer/materials/washer_floor_mat_material.tres" id="mat_washer_floor_mat"]
+[ext_resource type="Material" path="res://mods/washer/materials/washer_camera_plate_material.tres" id="mat_camera_plate"]
 [ext_resource type="Script" uid="uid://cclu2bvt4fl1v" path="res://Scripts/Serial/SerialEndpoint.cs" id="7_serial"]
 [ext_resource type="Script" path="res://mods/washer/scripts/glow.gd" id="15_glow"]
 [ext_resource type="Script" path="res://Scripts/Api/GameSerialPort.cs" id="api_port"]
@@ -59,6 +60,9 @@
 
 [sub_resource type="QuadMesh" id="QuadMesh_top_screen"]
 size = Vector2(0.523, 0.217917)
+
+[sub_resource type="QuadMesh" id="QuadMesh_camera_plate"]
+size = Vector2(0.21, 0.105)
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_h3nkn"]
 points = PackedVector3Array(-0.0217108, 0.00225553, 0.0438857, 0.00982508, -0.0196857, -0.0438857, 0.0115, -0.0184943, -0.0412564, 0.00982508, 0.0200857, -0.0438857, -0.0230822, 0.000885177, -0.0438857, 0.00982508, -0.0196857, 0.0438857, 0.0115, 0.0188943, 0.0412564, -0.0203394, -0.00322589, 0.0438857, 0.00982508, 0.0200857, 0.0438857, -0.0203394, -0.00322589, -0.0438857, 0.0115, -0.0184943, 0.0412564, 0.0115, 0.0188943, -0.0412564, 0.00159651, -0.0155708, -0.0438857, -0.0217108, 0.00225553, -0.0438857, 0.00159651, -0.0155708, 0.0438857, -0.0230822, 0.000885177, 0.0438857, -0.00251778, 0.0132262, -0.0438857, -0.00251778, 0.0132262, 0.0438857)
@@ -241,7 +245,7 @@ mesh = ExtResource("mesh_hf")
 surface_material_override/0 = ExtResource("mat_washer_cab")
 
 [node name="GroundPlate" type="MeshInstance3D" parent="." unique_id=1936246219]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.196734, 0, 0, 0.838097)
+transform = Transform3D(1.2, 0, 0, 0, 1, 0, 0, 0, 1.4360808, 0, 0, 0.844290636)
 mesh = ExtResource("mesh_groundplate")
 surface_material_override/0 = ExtResource("mat_washer_floor_mat")
 
@@ -1321,6 +1325,12 @@ top_screen_p1 = NodePath("../Top Screen P1")
 top_screen_p2 = NodePath("../Top Screen P2")
 display_material = ExtResource("3_em3hs")
 idle_texture = ExtResource("9_idle")
+
+[node name="Camera Plate Artwork" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9745, -0.0093)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_camera_plate")
+surface_material_override/0 = ExtResource("mat_camera_plate")
 
 [node name="GameCamera" type="Node3D" parent="."]
 transform = Transform3D(-1, 0, 0, 0, 0.927184, 0.374607, 0, 0.374607, -0.927184, 0, 1.8362, 0.0067)

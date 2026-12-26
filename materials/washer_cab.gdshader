@@ -18,6 +18,8 @@ uniform vec2 side_light = vec2(1.0);
 uniform float top_light : hint_range(0.0, 4.0) = 1.0;
 uniform vec3 top_color_p1 = vec3(1.0);
 uniform vec3 top_color_p2 = vec3(1.0);
+// 1 while the cabinet lights are on. Also covers the lamps that no level reaches.
+uniform float light_master = 0.0;
 // Colour of each ring button's LEDs, sRGB times brightness. Clockwise from the first one right of the top.
 // Only the players' own materials get values.
 uniform vec3 button_light[8];
@@ -245,4 +247,5 @@ void fragment() {
 		float level = lamp == 4 ? side_light.x : lamp == 12 ? side_light.y : 0.35;
 		EMISSION += own * (0.10 + 0.20 * facing) * level;
 	}
+	EMISSION *= light_master;
 }

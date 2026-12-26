@@ -7,6 +7,7 @@
 - Game notes reach the buttons and touch cells.
 - Sticky hands, touch area and note haptics need XRCade API 5.
 - The plate above the camera shows the MaiDXR artwork.
+- New tab **Vibration**: a strength for taps, holds, stars, breaks, touches, touch holds, the screen and the buttons.
 
 ### Changed
 

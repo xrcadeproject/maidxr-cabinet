@@ -39,6 +39,11 @@ func _run() -> void:
 	game_notes.ShowNotes(shown)
 	check(notes.notes.get("Touch Hitbox P1/B3", "") == "hold", "a tap and a hold on one place give hold")
 	check(notes.notes.size() == 1, "the signal reaches the notes script")
+	var star: Array[Dictionary] = [{"id": 3, "player": 1, "kind": "tap", "type": "star", "area": "B", "place": 2, "width": 1}]
+	game_notes.ShowNotes(star)
+	check(notes._types.get("Touch Hitbox P1/B3", "") == "star", "the type of a note is passed on")
+	for type: String in ["tap", "hold", "star", "break", "touch", "touch_hold", "glass", "button"]:
+		check(cabinet.get_node("Settings").GetValue("vibration_" + type) == 1.0, "strength of %s starts at 100 %%" % type)
 	var empty: Array[Dictionary] = []
 	game_notes.ShowNotes(empty)
 	check(notes.notes.is_empty(), "an empty list clears the notes")

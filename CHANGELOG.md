@@ -10,6 +10,7 @@
 - The plate above the camera shows the MaiDXR artwork.
 - New group **Vibration** on the tab **Touch**: a strength for taps, holds, stars, breaks, touches, touch holds, the screen and the buttons.
 - **Start game** and **Stop game** on the tab **Play**, with whether the game is off, starting, running or stopping. **Setup** holds the program, the camera, the card reader, the button keys, the I/O board and the advanced rows.
+- **Custom resolution** on the tab **Setup** sizes the game's window, from 10% to 400% of 2160 × 1920. Off keeps the game's own size.
 
 ### Changed
 

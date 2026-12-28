@@ -1304,12 +1304,15 @@ surface_material_override/0 = ExtResource("mat_washer_glass")
 script = ExtResource("14_fit")
 Capture = NodePath("../GameCapture")
 OpeningRadius = 0.2615
+KnownCircle = Vector3(0.5, 1.27778, 0.5)
+KnownAspect = 1.77778
 
 [node name="Settings" type="Node" parent="." unique_id=902117364 node_paths=PackedStringArray("Capture")]
 script = ExtResource("api_page")
 PageIcon = "Box"
 PageOrder = 100
 EnglishNumbers = true
+GameResolution = Vector2i(2160, 1920)
 Capture = NodePath("../GameCapture")
 
 [node name="DisplayManager" type="Node" parent="." unique_id=1738204511 node_paths=PackedStringArray("capture", "page", "fit", "display_p1", "display_p2", "opening_p1", "opening_p2", "top_screen_p1", "top_screen_p2")]

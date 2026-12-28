@@ -10,7 +10,7 @@ Based on [MaiDXR](https://github.com/xiaopeng12138/MaiDXR) by [xiaopeng12138](ht
 
 1. Open XRCade and go to **Cabinets > Add from GitHub**.
 2. Paste `https://github.com/xrcadeproject/maidxr-cabinet` and confirm.
-3. Open the page **MaiDXR** on the settings panel. On the tab **Game**, press **Choose…** next to **Program** and pick your game.
+3. Open the page **MaiDXR** on the settings panel. Press **Choose game…** and pick your game.
 
 XRCade comes with this cabinet, so you need this only when you removed it. Under its id, XRCade takes the cabinet only from this repository. A `washer.xrcade` from another place is refused.
 
@@ -18,10 +18,10 @@ XRCade comes with this cabinet, so you need this only when you removed it. Under
 
 | Tab | What is there |
 |---|---|
-| Controls | Buttons that hold a key of the game: 1 to 4, Enter, select, Test, Service and Coin. The operator buttons can also go over the USB I/O board |
-| Game | Program, capture frame limit, camera, card reader, serial ports |
-| Touch and buttons | Height of the touch areas above the glass, whether hands stop at the cabinet, and all keys |
-| Visuals | Picture, screen layout, fit of the play field, idle screen, cabinet lights on or off (off at first) and their brightness, reflections |
+| Play | **Start game** and **Stop game**, with whether the game is off, starting, running or stopping. Buttons that hold a key of the game: 1 to 4, Enter, select, Test, Service and Coin. The operator buttons can also go over the USB I/O board |
+| Look | Picture, screen layout, cabinet lights (on by default; dark while the game does not run), button brightness and body and screen brightness. Group: fit of the play field, idle screen, reflections (Screen) |
+| Touch | Height of the touch areas above the glass, whether hands stop at the cabinet. Group: the vibration strength of the screen, the buttons, taps, holds, stars, breaks, touches and touch holds (Vibration) |
+| Setup | Program, start file and camera. Groups: card file and card key (Card reader); all keys (Button keys); **Send operator buttons by**, **I/O board program**, **Emulate the I/O board** (I/O board); English number format, capture frame limit, serial port speed (Advanced) |
 
 **Screen layout** decides who sees what. *Mirrored* shows the whole window on both screens. *Split* shows the left half to player 1 and the right half to player 2. *Automatic* picks one by the shape of the window.
 

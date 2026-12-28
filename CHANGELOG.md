@@ -4,6 +4,7 @@
 
 ### Added
 
+- Credits for the original [MaiDXR](https://github.com/xiaopeng12138/MaiDXR) and the people who made it, in `CREDITS.md`.
 - Game notes reach the buttons and touch cells.
 - Sticky hands, touch area and note haptics need XRCade API 5.
 - The plate above the camera shows the MaiDXR artwork.

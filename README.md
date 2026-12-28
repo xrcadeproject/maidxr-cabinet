@@ -4,6 +4,8 @@
 
 A cabinet for two players for [XRCade](https://github.com/xrcadeproject/xrcade): two round screens with 34 touch areas and eight buttons each, their lights, a light box on top, a camera and card readers. The game is not included and runs as its own Windows program.
 
+Based on [MaiDXR](https://github.com/xiaopeng12138/MaiDXR) by [xiaopeng12138](https://github.com/xiaopeng12138) and contributors, see [Credits](#credits).
+
 ## Install
 
 1. Open XRCade and go to **Cabinets > Add from GitHub**.
@@ -96,6 +98,10 @@ Every push to `main` makes a preview, for players who chose the preview channel.
 
 The workflow sets the version, makes the package and the release. Players get it as an update.
 
+## Credits
+
+The model and artwork come from the original [MaiDXR](https://github.com/xiaopeng12138/MaiDXR) (MIT). Logo and designs by [V17AMax](https://github.com/V17AMax). What was used and everybody who contributed: [CREDITS.md](CREDITS.md).
+
 ## License
 
-[GPL-3.0](LICENSE)
+[GPL-3.0](LICENSE). The parts from the original MaiDXR stay under the MIT License, see [CREDITS.md](CREDITS.md).

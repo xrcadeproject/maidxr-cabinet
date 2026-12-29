@@ -42,7 +42,7 @@ XRCade answers the game's ports inside the game. The PC needs no COM port and no
 | `COM21` | Lights, player 1 | `COM51` |
 | `COM23` | Lights, player 2 | `COM53` |
 
-The game has to open these ports itself. `DummyTouchPanel` in the game's settings has to be 0: with 1, held touches flicker. If a loader emulates touch or lights, turn that off. The legacy ports are only for a pair of virtual COM ports in place of the hook.
+You can leave the game and its loader as they are. When the game starts after XRCade, it reads `DummyTouchPanel` and `DummyLED` as 0 whatever its file says, and XRCade gets the ports before a loader that emulates touch or lights. The files are not changed. While XRCade runs, the mouse is no touch panel. A game that was already running keeps what it started with: restart it. The legacy ports are only for a pair of virtual COM ports in place of the hook.
 
 The light box on top is white. It follows the game when the game's profile names the function for it, with two LEDs, see [game-state.md](https://github.com/xrcadeproject/xrcade/blob/main/docs/game-state.md).
 

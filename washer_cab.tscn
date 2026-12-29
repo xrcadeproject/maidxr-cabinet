@@ -1287,6 +1287,7 @@ script = ExtResource("5_em5tn")
 [node name="Port" type="Node" parent="TouchSerial P1"]
 script = ExtResource("api_port")
 Endpoint = SubResource("Resource_touch_p1")
+RequiredGameSettings = PackedStringArray("AM/DummyTouchPanel=0")
 
 [node name="TouchSerial P2" type="Node" parent="." unique_id=315790620]
 script = ExtResource("5_em5tn")
@@ -1294,6 +1295,7 @@ script = ExtResource("5_em5tn")
 [node name="Port" type="Node" parent="TouchSerial P2"]
 script = ExtResource("api_port")
 Endpoint = SubResource("Resource_touch_p2")
+RequiredGameSettings = PackedStringArray("AM/DummyTouchPanel=0")
 
 [node name="LightSerial P1" type="Node" parent="." unique_id=323459510 node_paths=PackedStringArray("buttons_root", "body_light", "display_light", "side_light")]
 script = ExtResource("6_5oknp")
@@ -1305,6 +1307,7 @@ side_light = NodePath("../Body P1/SideLight P1")
 [node name="Port" type="Node" parent="LightSerial P1"]
 script = ExtResource("api_port")
 Endpoint = SubResource("Resource_light_p1")
+RequiredGameSettings = PackedStringArray("AM/DummyLED=0")
 
 [node name="LightSerial P2" type="Node" parent="." unique_id=1275538692 node_paths=PackedStringArray("buttons_root", "body_light", "display_light", "side_light")]
 script = ExtResource("6_5oknp")
@@ -1316,6 +1319,7 @@ side_light = NodePath("../Body P2/SideLight P2")
 [node name="Port" type="Node" parent="LightSerial P2"]
 script = ExtResource("api_port")
 Endpoint = SubResource("Resource_light_p2")
+RequiredGameSettings = PackedStringArray("AM/DummyLED=0")
 
 [node name="TopLeds" type="Node" parent="."]
 script = ExtResource("api_leds")

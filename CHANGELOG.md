@@ -23,6 +23,7 @@
 
 ### Fixed
 
+- Touch and lights work whatever the game's settings `DummyTouchPanel` and `DummyLED` say, and next to a loader that emulates the ports. The game's files stay as they are.
 - The floor mat shows the whole artwork. A part was cut off.
 - The player camera has its real shape and size: a closed box with a raised white ring around a black lens. Most of its housing was missing, and its bracket did not reach the cabinet.
 - The buttons react at the cap you see. The arrow buttons reacted 4 cm in front of it, the ring buttons about 2 cm, and beside the cap as well.

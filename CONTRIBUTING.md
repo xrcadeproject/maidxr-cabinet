@@ -31,6 +31,6 @@ Three numbers, `MAJOR.MINOR.PATCH`. The biggest change since the last release de
 | Something new (`feat`), or a higher `min_api` | MINOR |
 | Only fixes (`fix`, `perf`) | PATCH |
 
-Do not raise `version` in `manifest.json` yourself, the release workflow does it. Never use a published number again. Everything on `main` is published as a preview, such as `1.0.1-preview.1`.
+Do not raise `version` in `manifest.json` yourself, the release workflow does it. Never use a published number again. Pull requests go to `dev`. Everything on `dev` is published as a preview, such as `1.0.1-preview.1`; `main` is the last approved state.
 
 What players notice gets a line below `## Unreleased` in `CHANGELOG.md`. The long form of these rules: [commits](https://github.com/xrcadeproject/xrcade/blob/main/docs/COMMITTING.md), [version numbers](https://github.com/xrcadeproject/xrcade/blob/main/docs/VERSIONING.md).

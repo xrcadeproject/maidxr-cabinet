@@ -13,6 +13,7 @@
 - New group **Vibration** on the tab **Touch**: a strength for taps, holds, stars, breaks, touches, touch holds, the screen and the buttons.
 - **Start game** and **Stop game** on the tab **Play**, with whether the game is off, starting, running or stopping. **Setup** holds the program, the camera, the card reader, the button keys, the I/O board and the advanced rows.
 - **Custom resolution** on the tab **Setup** sizes the game's window, from 10% to 400% of 2160 × 1920. Off keeps the game's own size.
+- **3D effect (experimental)** on the tab **Look**, off by default: one switch and one **Depth** slider. The picture is taken apart into at most five fixed layers that go back behind the glass. Not tried in a headset.
 
 ### Changed
 

@@ -31,6 +31,10 @@ const WHOLE := Rect2(0, 0, 1, 1)
 ## The upper screens. Each has a marker as first child where the play field's middle would be in its picture.
 @export var top_screen_p1: MeshInstance3D
 @export var top_screen_p2: MeshInstance3D
+## The node that hands the game's layers to the two screens behind the glass.
+@export var depth: Node
+@export var layers_p1: Node
+@export var layers_p2: Node
 ## Material the screens use in the scene; the capture writes into it.
 @export var display_material: StandardMaterial3D
 @export var idle_texture: Texture2D
@@ -105,11 +109,17 @@ func shows_two_players() -> bool:
 	return size.y > 0 and size.x / size.y > TWO_PLAYER_ASPECT
 
 
+## True while the picture is the game of this PC, not one that comes from another PC.
+func shows_own_game() -> bool:
+	return capture == _own_capture
+
+
 func apply_layout() -> void:
 	if _p1 == null:
 		return
 	fit.Region = Rect2(0, 0, 0.5, 1) if shows_two_players() else WHOLE
 	_place_pictures()
+	_place_layers()
 	layout_changed.emit()
 
 
@@ -177,6 +187,20 @@ func _place_pictures() -> void:
 	_place_picture(_p2, display_p2, opening_p2, second)
 	_place_top_picture(_top1, top_screen_p1, first)
 	_place_top_picture(_top2, top_screen_p2, second)
+
+
+func _place_layers() -> void:
+	var two := shows_two_players()
+	depth.LayerArea = layer_area(Vector2(capture.get_frame_size()), two)
+	layers_p1.Region = Rect2(0, 0, 0.5, 1) if two else WHOLE
+	layers_p2.Region = Rect2(0.5, 0, 0.5, 1) if two else WHOLE
+
+
+## The part of a window that holds the play field: the lower square of each player's region, or all of it.
+static func layer_area(window: Vector2, two_players: bool) -> Rect2:
+	var players := 2.0 if two_players else 1.0
+	var aspect := window.y * players / window.x if window.x > 0.0 else 0.0
+	return WHOLE if aspect <= 1.0 else Rect2(0.0, 1.0 - 1.0 / aspect, 1.0, 1.0 / aspect)
 
 
 func _place_picture(material: StandardMaterial3D, screen: MeshInstance3D, opening: Node3D, region: Rect2) -> void:

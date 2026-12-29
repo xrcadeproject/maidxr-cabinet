@@ -64,6 +64,9 @@
 [ext_resource type="Script" path="res://Scripts/Cards/CardReader.cs" id="cards_reader"]
 [ext_resource type="ArrayMesh" path="res://mods/washer/meshes/top_glass.res" id="mesh_top_glass"]
 [ext_resource type="Material" path="res://mods/washer/materials/washer_glass_material.tres" id="mat_washer_glass"]
+[ext_resource type="Script" path="res://Scripts/Depth/LayerScreen.cs" id="layer_screen"]
+[ext_resource type="Script" path="res://Scripts/Depth/GameDepth.cs" id="game_depth"]
+[ext_resource type="Script" path="res://Scripts/Depth/LayerRule.cs" id="layer_rule"]
 
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_camera_light"]
@@ -73,6 +76,78 @@ shader = ExtResource("shader_camera_light")
 [sub_resource type="QuadMesh" id="QuadMesh_camera_light"]
 material = SubResource("ShaderMaterial_camera_light")
 size = Vector2(0.12, 0.12)
+
+[sub_resource type="Resource" id="LayerRule_start"]
+script = ExtResource("layer_rule")
+Blend = 3
+MinWidth = 900
+MaxWidth = 1200
+MinHeight = 900
+MaxHeight = 1200
+MinCount = 100
+When = 1
+Layer = 1
+Starts = true
+
+[sub_resource type="Resource" id="LayerRule_opaque"]
+script = ExtResource("layer_rule")
+Blend = 1
+When = 2
+Layer = -1
+
+[sub_resource type="Resource" id="LayerRule_alpha"]
+script = ExtResource("layer_rule")
+Blend = 2
+When = 2
+Layer = 1
+
+[sub_resource type="Resource" id="LayerRule_text"]
+script = ExtResource("layer_rule")
+Blend = 3
+MinWidth = 2048
+When = 2
+Layer = 1
+
+[sub_resource type="Resource" id="LayerRule_outline"]
+script = ExtResource("layer_rule")
+Blend = 3
+MinHeight = 1500
+When = 2
+Layer = 1
+
+[sub_resource type="Resource" id="LayerRule_ring2"]
+script = ExtResource("layer_rule")
+Blend = 3
+MinWidth = 900
+MaxWidth = 1200
+MinHeight = 900
+MaxHeight = 1200
+MinCount = 100
+When = 2
+Layer = 1
+
+[sub_resource type="Resource" id="LayerRule_guides"]
+script = ExtResource("layer_rule")
+Blend = 3
+MinWidth = 900
+MinHeight = 900
+When = 2
+Layer = 2
+
+[sub_resource type="Resource" id="LayerRule_arrows"]
+script = ExtResource("layer_rule")
+Blend = 3
+MaxWidth = 110
+MaxHeight = 110
+When = 2
+Layer = 2
+
+[sub_resource type="Resource" id="LayerRule_judgement"]
+script = ExtResource("layer_rule")
+Blend = 3
+MinRatio = 1.5
+When = 2
+Layer = 4
 
 [sub_resource type="QuadMesh" id="QuadMesh_top_screen"]
 size = Vector2(0.523, 0.217917)
@@ -1306,7 +1381,7 @@ EnglishNumbers = true
 GameResolution = Vector2i(2160, 1920)
 Capture = NodePath("../GameCapture")
 
-[node name="DisplayManager" type="Node" parent="." unique_id=1738204511 node_paths=PackedStringArray("capture", "page", "fit", "display_p1", "display_p2", "opening_p1", "opening_p2", "top_screen_p1", "top_screen_p2")]
+[node name="DisplayManager" type="Node" parent="." unique_id=1738204511 node_paths=PackedStringArray("capture", "page", "fit", "display_p1", "display_p2", "opening_p1", "opening_p2", "top_screen_p1", "top_screen_p2", "depth", "layers_p1", "layers_p2")]
 script = ExtResource("8_maidisp")
 capture = NodePath("../GameCapture")
 page = NodePath("../Settings")
@@ -1317,11 +1392,35 @@ opening_p1 = NodePath("../Opening P1")
 opening_p2 = NodePath("../Opening P2")
 top_screen_p1 = NodePath("../Top Screen P1")
 top_screen_p2 = NodePath("../Top Screen P2")
+depth = NodePath("../GameDepth")
+layers_p1 = NodePath("../LayersP1")
+layers_p2 = NodePath("../LayersP2")
 display_material = ExtResource("3_em3hs")
 idle_texture = ExtResource("9_idle")
 
 [node name="Camera Sign" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.979, -0.0093)
+
+[node name="LayersP1" type="Node" parent="." node_paths=PackedStringArray("Screen", "Opening")]
+script = ExtResource("layer_screen")
+Screen = NodePath("../Body P1/Display P1")
+Opening = NodePath("../Opening P1")
+OpeningRadius = 0.2615
+
+[node name="LayersP2" type="Node" parent="." node_paths=PackedStringArray("Screen", "Opening")]
+script = ExtResource("layer_screen")
+Screen = NodePath("../Body P2/Display P2")
+Opening = NodePath("../Opening P2")
+OpeningRadius = 0.2615
+
+[node name="GameDepth" type="Node" parent="." node_paths=PackedStringArray("Capture", "LayerScreens")]
+script = ExtResource("game_depth")
+Capture = NodePath("../GameCapture")
+LayerScreens = [NodePath("../LayersP1"), NodePath("../LayersP2")]
+LayerRules = Array[Object]([SubResource("LayerRule_start"), SubResource("LayerRule_opaque"), SubResource("LayerRule_alpha"), SubResource("LayerRule_text"), SubResource("LayerRule_outline"), SubResource("LayerRule_ring2"), SubResource("LayerRule_guides"), SubResource("LayerRule_arrows"), SubResource("LayerRule_judgement")])
+
+[node name="Camera Plate Artwork" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9745, -0.0093)
 cast_shadow = 0
 mesh = ExtResource("mesh_camera_sign")
 surface_material_override/0 = ExtResource("mat_camera_sign")

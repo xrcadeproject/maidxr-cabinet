@@ -16,6 +16,8 @@ const Screens := preload("res://mods/washer/scripts/screens.gd")
 @onready var _button_motion: ButtonMotion = $"../Button Motion"
 @onready var _probe: ReflectionProbe = $"../Reflections"
 @onready var _boards: Array[LightBoard] = [$"../LightSerial P1", $"../LightSerial P2"]
+@onready var _depth: Node = $"../GameDepth"
+@onready var _layers: Array[Node] = [$"../LayersP1", $"../LayersP2"]
 # The arrow buttons on the side box: blue is player 1, red is player 2.
 @onready var _side_buttons := {"key_select": $"../Side Box Front/Select/Area3D", "key_select_p2": $"../Side Box Front/Select/P2"}
 
@@ -34,6 +36,7 @@ func _ready() -> void:
 	_add_rows()
 	_page.setting_changed.connect(func(_name: String, _value: Variant) -> void: _apply())
 	GameStates.phase_changed.connect(_on_phase_changed)
+	_screens.layout_changed.connect(_apply_depth)
 	_apply()
 
 
@@ -69,6 +72,10 @@ func _add_rows() -> void:
 	_page.AddRows("picture")
 	_page.AddNumberedChoice("screen_layout", "Screen layout", ["Mirrored", "Split", "Automatic"], Screens.Layout.AUTOMATIC)
 	_page.SetHint("screen_layout", "Mirrored shows the game on both screens. Split shows the left half to player 1 and the right half to player 2. Automatic decides by the window shape.")
+	_page.AddBool("effect_3d", "3D effect (experimental)", false)
+	_page.SetHint("effect_3d", "The picture goes back behind the glass.")
+	_page.AddNumber("effect_3d_depth", "Depth", 30, 5, 60, 5, "cm")
+	_page.SetNeeds("effect_3d_depth", "effect_3d")
 	_page.AddBool("lights", "Cabinet lights", true)
 	_page.SetHint("lights", "They light up when the game runs and go dark when it stops.")
 	_page.AddNumber("button_brightness", "Button brightness", 1.5, 0, 4, 0.1, "x")
@@ -138,3 +145,12 @@ func _apply() -> void:
 	_screens.idle_timeout = _page.GetValue("idle_timeout")
 	_fit.Enabled = _page.GetValue("fit_picture")
 	_screens.screen_layout = _page.GetValue("screen_layout") as Screens.Layout
+	_apply_depth()
+
+
+# Off while a game of another PC shows: its layers are not here, only its flat picture.
+func _apply_depth() -> void:
+	var total: float = (_page.GetValue("effect_3d_depth") / 100.0) if _page.GetValue("effect_3d") else 0.0
+	for screen: Node in _layers:
+		screen.TotalDepth = total
+	_depth.Mode = 3 if total > 0.0 and _screens.shows_own_game() else 0

@@ -19,9 +19,11 @@ XRCade comes with this cabinet, so you need this only when you removed it. Under
 | Tab | What is there |
 |---|---|
 | Play | **Start game** and **Stop game**, with whether the game is off, starting, running or stopping. Buttons that hold a key of the game: 1 to 4, Enter, select, Test, Service and Coin. The operator buttons can also go over the USB I/O board |
-| Look | Picture, screen layout, cabinet lights (on by default; dark while the game does not run), button brightness and body and screen brightness. Group: fit of the play field, idle screen, reflections (Screen) |
+| Look | Picture, screen layout, the 3D effect and its depth, cabinet lights (on by default; dark while the game does not run), button brightness and body and screen brightness. Groups: fit of the play field, idle screen, reflections (Screen) |
 | Touch | Height of the touch areas above the glass, whether hands stop at the cabinet and whether buttons move when pressed. Group: the vibration strength of the screen, the buttons, taps, holds, stars, breaks, touches and touch holds (Vibration) |
 | Setup | Program, start file, custom resolution and camera. Groups: card file and card key (Card reader); all keys (Button keys); **Send operator buttons by**, **I/O board program**, **Emulate the I/O board** (I/O board); English number format, capture frame limit, serial port speed (Advanced) |
+
+**3D effect (experimental)** is on the tab **Look**, off by default: one switch and one **Depth** slider (30 cm, 5 to 60 cm in steps of 5). The picture is taken apart into at most five fixed layers that go back behind the glass, the background farthest. It has not been tried in a headset.
 
 **Screen layout** decides who sees what. *Mirrored* shows the whole window on both screens. *Split* shows the left half to player 1 and the right half to player 2. *Automatic* picks one by the shape of the window.
 

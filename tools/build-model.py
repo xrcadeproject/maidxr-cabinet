@@ -1086,6 +1086,65 @@ def side_frame(y0, z0, y1, z1, x=0.0):
     return Frame((x, (y0 + y1) / 2, (z0 + z1) / 2), (1, 0, 0), d, n)
 
 
+CAMERA_DEPTH = 0.0447
+SIGN_Y, SIGN_WIDTH = 1.9790, 0.2860     # middle and width of the real machine's sign
+
+
+def logo_sign():
+    """Edge of the logo in metres around the sign's middle, y up, and the function from there to its picture."""
+    img = bpy.data.images.load(os.path.join(TEXTURES, "WasherCab_Logo.png"))
+    w, h = img.size
+    a = np.empty(w * h * 4, np.float32)
+    img.pixels.foreach_get(a)
+    bpy.data.images.remove(img)
+    a = np.pad(a.reshape(h, w, 4)[:, :, 3], 2)
+    for axis in (0, 1):
+        a = (np.roll(a, 1, axis) + 2 * a + np.roll(a, -1, axis)) / 4
+    inside_of = a >= 0.5
+    # Marching squares: each crossed cell joins two of its edges, with the inside on one side.
+    cross = lambda p, q: tuple(np.add(p, np.subtract(q, p) * ((0.5 - a[p]) / (a[q] - a[p]))))
+    following = {}
+    for y, x in np.argwhere(sum(np.roll(inside_of, s, (0, 1)) for s in ((0, 0), (-1, 0), (0, -1), (-1, -1))) % 4):
+        ring = [(y, x), (y, x + 1), (y + 1, x + 1), (y + 1, x)]
+        edges = [(ring[i], ring[(i + 1) % 4]) for i in range(4)]
+        starts = [e for e in edges if inside_of[e[0]] and not inside_of[e[1]]]
+        for p, q in starts:
+            i = edges.index((p, q))
+            e = next(edges[(i - j) % 4] for j in range(1, 4) if inside_of[edges[(i - j) % 4][1]] and not inside_of[edges[(i - j) % 4][0]])
+            following[tuple(sorted((p, q)))] = (tuple(sorted(e)), cross(p, q))
+    loops = []
+    while following:
+        key, loop = next(iter(following)), []
+        while key in following:
+            key, point = following.pop(key)
+            loop.append(point)
+        loops.append(np.array(loop)[:, ::-1] - 2 + 0.5)     # pixels, x right, y up
+    edge = thin(max(loops, key=len), 0.35)
+    low, high = edge.min(0), edge.max(0)
+    scale, middle = SIGN_WIDTH / (high[0] - low[0]), (low + high) / 2
+    return (edge - middle) * scale, lambda p: (np.asarray(p) / scale + middle) / (w, h) * (1, -1) + (0, 1)
+
+
+def thin(loop, error):
+    """Leaves out the points of a closed outline that lie within the error of the line between their neighbours."""
+    def keep(i, j):
+        if j - i < 2:
+            return [i]
+        d = loop[j % len(loop)] - loop[i]
+        rel = loop[i + 1:j] - loop[i]
+        away = np.abs(rel[:, 0] * d[1] - rel[:, 1] * d[0]) / max(np.linalg.norm(d), 1e-9)
+        k = int(away.argmax())
+        return [i] if away[k] <= error else keep(i, i + 1 + k) + keep(i + 1 + k, j)
+    half = int(np.linalg.norm(loop - loop[0], axis=1).argmax())
+    return loop[keep(0, half) + keep(half, len(loop))]
+
+
+COLUMN_FACE = Frame((0, 1.44, 0.0686 - 0.0030), (1, 0, 0), (0, -TILT_C, TILT_S), (0, TILT_S, TILT_C))
+# Arrow button of player 1, x and height of its corners, and how far it stands out of the column's face.
+ARROW = [(-0.0168, 1.3420), (-0.0168, 1.3657), (-0.0205, 1.3683), (-0.0500, 1.3560), (-0.0518, 1.3530), (-0.0500, 1.3502), (-0.0205, 1.3378)]
+ARROW_TOP = 0.0068
+
+
 def build_side_box():
     prof = smooth_closed(COLUMN_PROFILE, [0.003, 0, 0, 0.001, 0.002, 0.004, 0.003, 0, 0, 0.003], 2)
     loft_x("Side Box Side", prof, -0.0776, 0.0776, 0.0010, 0.0010, SILVER, SATIN, 1)
@@ -1101,7 +1160,7 @@ def build_side_box():
         gap = [(1.9400, COLUMN_Z(1.94) - 0.030), (0.9500, 0.2150), (0.5265, 0.2150), (0.3800, 0.0900), (0.3525, 0.0800), (0.3525, 0.0), (1.9400, -0.16)]
         loft_x("Side Box Side", np.array(gap), a, b, 0, 0, (0.05, 0.05, 0.055), POWDER, 1)
     n = "Side Box Front"
-    slope = Frame((0, 1.44, 0.0686 - 0.0030), (1, 0, 0), (0, -TILT_C, TILT_S), (0, TILT_S, TILT_C))
+    slope = COLUMN_FACE
     at = lambda y: (slope.o[1] - y) / TILT_C
     fixings = {1.9210: 1, 1.7780: 1, 1.6085: 1, 1.4395: 1, 1.3870: 1, 1.1806: 0, 1.1433: 1}
 
@@ -1186,50 +1245,47 @@ def build_side_box():
         for u in (-0.0702, 0.0702):
             small(kick, u, (0.44565 - y) / 0.7666, 0.0020)
 
-    # Player camera: rounded white box that looks down at the players, on a black bracket.
-    d = np.array((0, -0.0620, -0.0514))
-    d /= np.linalg.norm(d)
-    cam = Frame((0, 1.8350, 0.0102), (1, 0, 0), d, (0, d[2], -d[1]))
-    base, face = rrect(0, 0, 0.1400, 0.0980, 0.0200, 6), rrect(0, 0, 0.1355, 0.0955, 0.0195, 6)
-    loops = [(base, -0.0240), (base, -0.0200), (rrect(0, 0, 0.1395, 0.0976, 0.0200, 6), -0.0130), (face, -0.0050)]
-    loops += [(offset(face, -i), -0.0050 + r) for i, r in rounding(0.0050, 4)[1:]]
+    # Player camera: a closed white box on a black bracket, looking down at the players. Manual, parts 1350 to 1364:
+    # front 134.6 x 103.4, back 140 x 108.6, 45 deep, lens ring 5 in front of the face.
+    cam = Frame((0, 1.8342, 0.0064), (1, 0, 0), (0, -0.7682, -0.6402), (0, -0.6402, 0.7682))
+    face, edge = rrect(0, 0, 0.1346, 0.1034, 0.0174, 6), 0.0047
+    loops = [(rrect(0, 0, 0.1400, 0.1086, 0.0200, 6), -CAMERA_DEPTH)] + [(offset(face, -i), r - edge) for i, r in rounding(edge, 5)]
     verts, faces = stack(loops)
     outline = loops[-1][0]
-    ring_r = 0.0432
+    hole = circle(0.0432, 56)
     k = len(verts)
-    centre = (0, 0.0013)
-    verts += [(a, b, 0.0) for a, b in np.vstack([outline, circle(ring_r, 48, *centre)])]
-    for t in tessellate_polygon([[Vector((a, b, 0)) for a, b in outline], [Vector((a, b, 0)) for a, b in circle(ring_r, 48, *centre)]]):
+    verts += [(a, b, 0.0) for a, b in np.vstack([outline, hole])]
+    for t in tessellate_polygon([[Vector((a, b, 0)) for a, b in outline], [Vector((a, b, 0)) for a, b in hole]]):
         faces.append(tuple(k + i for i in t))
     faces.append(tuple(range(len(outline))))
     emit(n, cam, verts, faces, WHITE, GLOSS)
-    lens = cam.at(*centre)
-    lathe(n, lens, [(0.0432, 0.0), (0.0426, 0.0012), (0.0412, 0.0016), (0.0405, 0.0010), (0.0398, -0.0020), (0.0318, -0.0070), (0.0310, -0.0078), (0.0310, -0.0100), (0.0432, -0.0100)], 48, (0.72, 0.74, 0.76), GLOSS, closed=True)
-    lathe(n, lens, [(0.0312, -0.0100), (0.0312, -0.0062), (0.0300, -0.0056), (0.0296, -0.0066), (0.0226, -0.0072), (0.0222, -0.0040), (0.0205, -0.0034), (0.0194, -0.0044),
-                    (0.0160, -0.0090), (0.0156, -0.0100)], 40, BLACK, GLOSS_BLACK)
-    lathe(n, lens, [(0.0158, -0.0110), (0.0150, -0.0072), (0.0110, -0.0050), (0.0060, -0.0038), (0.0008, -0.0034)], 28, NAVY, GLOSS_BLACK)
-    lathe(n, cam.at(0.0530, -0.0370), [(0.0032, -0.001), (0.0032, 0.0004), (0.0026, 0.0007), (0.0006, 0.0007)], 14, RED, GLOSS)
-    # Its housing sits behind the upper quarter of the plate only.
-    side = [(0.0500 + 0.0200 * math.sin(a), -0.0320 - 0.0200 * math.cos(a)) for a in np.linspace(0, math.pi / 2, 7)] + [(0.0700, -0.0332)]
-    housing = np.array(side + [(-u, v) for u, v in side[::-1]])
+    # The ring ends at the face: a wall that goes on below it would darken the baked map above.
+    lathe(n, cam, [(0.0432, 0.0), (0.0430, 0.0034), (0.0425, 0.0046), (0.0415, 0.0050), (0.0320, 0.0050), (0.0314, 0.0047), (0.0312, 0.0040), (0.0312, -0.0010)], 56, WHITE, GLOSS, closed=True)
+    lathe(n, cam, [(0.0314, 0.0032), (0.0221, -0.0005), (0.0221, -0.0016), (0.0193, -0.0016), (0.0187, -0.0030), (0.0161, -0.0044), (0.0157, -0.0100), (0.0314, -0.0100)], 48, (0.06, 0.06, 0.06), GLOSS_BLACK, closed=True)
+    lathe(n, cam, [(0.0159, -0.0110), (0.0150, -0.0086), (0.0110, -0.0070), (0.0060, -0.0061), (0.0008, -0.0058)], 28, (0.02, 0.02, 0.02), GLOSS_BLACK)
+    # Dark while the camera is off, the node Camera Light in the scene covers it with its glow.
+    lathe(n, cam.at(0.0532, -0.0381), [(0.0032, -0.001), (0.0032, 0.0004), (0.0026, 0.0007), (0.0006, 0.0007)], 14, (0.34, 0.07, 0.07), GLOSS)
+    # Base sheet that closes the box, and the bracket that holds it.
     behind = Frame(cam.o, cam.m[0], cam.m[1], -cam.m[2])
-    plate(n, behind, housing, 0.0085, 0.0495, 0.0015, WHITE, GLOSS, seg=2)
-    lathe(n, behind.at(0, -0.0367, 0.0495), [(0.0044, -0.0005), (0.0042, 0.0018), (0.0028, 0.0032), (0.0006, 0.0036)], 14, METAL, CHROME)
-    loft_x(n, np.array([(1.9005, -0.0470), (1.8890, -0.0180), (1.8885, -0.0100), (1.8780, -0.0105), (1.8380, -0.0880)]), -0.0360, 0.0360, 0.001, 0.001, BLACK, POWDER, 1)
+    plate(n, behind, rrect(0, 0, 0.1360, 0.1046, 0.0180, 5), CAMERA_DEPTH - 0.0005, CAMERA_DEPTH + 0.0016, 0.0004, BLACK, POWDER, seg=1)
+    for u in (-0.0530, 0.0530):
+        for v in (-0.0378, 0.0378):
+            lathe(n, behind.at(u, v, CAMERA_DEPTH + 0.0016), [(0.0044, -0.0005), (0.0042, 0.0018), (0.0028, 0.0032), (0.0006, 0.0036)], 14, METAL, CHROME)
+    loft_x(n, np.array([(1.9320, -0.1125), (1.8890, -0.0180), (1.8885, -0.0100), (1.8780, -0.0105), (1.8380, -0.0880)]), -0.0360, 0.0360, 0.001, 0.001, BLACK, POWDER, 1)
 
-    # Blank name plate in front of the speaker panel.
-    sign = front(-0.0125)
-    plate(n, sign, rrect(0, 1.9745, 0.2820, 0.1050, 0.0300, 8), 0.0, 0.0030, 0.0008, SILVER, SATIN, seg=2)
-    plate(n, sign, rrect(0, 2.0290, 0.0440, 0.0150, 0.0030, 3), 0.0, 0.0012, 0.0003, SILVER, SATIN, seg=1)
+    # Sign above the camera: the MaiDXR logo, cut out along its edge, on a tab below the light box.
+    outline, _ = logo_sign()
+    sign = Frame((0, SIGN_Y, -0.0125), (1, 0, 0), (0, 1, 0), (0, 0, 1))
+    plate(n, sign, outline, 0.0, 0.0030, 0.0004, WHITE, SATIN, seg=1, keep_back=True)
+    plate(n, sign, rrect(0, 2.0190 - SIGN_Y, 0.0440, 0.0390, 0.0015, 3), 0.0, 0.0012, 0.0003, SILVER, SATIN, seg=1, keep_back=True)
     for u in (-0.0148, 0.0148):
-        screw(n, sign, u, 2.0312, 0.0012, 0.0042, METAL)
+        screw(n, sign, u, 2.0312 - SIGN_Y, 0.0012, 0.0042, METAL)
 
-    # Both player buttons. Only the first one is a node of its own.
-    tri = np.array([(-0.0168, 1.3420), (-0.0168, 1.3657), (-0.0205, 1.3683), (-0.0500, 1.3560), (-0.0518, 1.3530), (-0.0500, 1.3502), (-0.0205, 1.3378)])
-    tri = np.array([(x, at(y)) for x, y in tri])
-    for name, s, colour in (("Select", 1, BLUE), (n, -1, RED)):
+    # Both player buttons, each a node of its own so that it can move.
+    tri = np.array([(x, at(y)) for x, y in ARROW])
+    for name, s, colour in (("Select P1", 1, BLUE), ("Select P2", -1, RED)):
         o = tri * (s, 1)
-        plate(name, slope, smooth_closed(offset(o, -0.0004), 0.0022, 3), 0.0005, 0.0068, 0.0020, colour, LAMP, seg=4)
+        plate(name, slope, smooth_closed(offset(o, -0.0004), 0.0022, 3), 0.0005, ARROW_TOP, 0.0020, colour, LAMP, seg=4)
         plate(n, slope, smooth_closed(offset(o, 0.0028), 0.0030, 3), 0.0005, 0.0040, 0.0008, METAL, SATIN, holes=[smooth_closed(offset(o, 0.0003), 0.0022, 3)], seg=2)
 
 
@@ -1671,7 +1727,30 @@ def build_solid():
 
 
 GLASS_RECESS = 0.005
-BUTTON_TRAVEL = 0.020
+# How far a hand can push into a ring button, a little more than the cap moves (scripts/button_motion.gd).
+BUTTON_TRAVEL = 0.010
+# A button counts as pressed when the hand is this far below its cap at rest. Hands stop a few millimetres deeper.
+RING_TRIGGER, ARROW_TRIGGER = 0.003, 0.0015
+# The areas go on far behind the cap, for hands that pass through the cabinet.
+AREA_DEPTH = 0.060
+
+
+def button_area():
+    """Corners of a ring button's hit area: x along its width, y out of the face from the ring's origin, -z away from the screen."""
+    points = []
+    for r in np.linspace(CAP_FOOT[0], CAP_FOOT[1], 7):
+        for t in (-CAP_FOOT[2], 0.0, CAP_FOOT[2]):
+            top = button_top(min(max(r, CAP_TOP[0]), CAP_TOP[1]), t) - RING_TRIGGER
+            points += [(r * math.sin(math.radians(t)), h, -r * math.cos(math.radians(t))) for h in (top, -AREA_DEPTH)]
+    return np.array(points)
+
+
+def arrow_area(side, node):
+    """Corners of an arrow button's hit area in the space of the node that holds both buttons."""
+    outline = np.array([(side * x, (COLUMN_FACE.o[1] - y) / TILT_C) for x, y in ARROW])
+    points = np.vstack([np.c_[outline, np.full(len(outline), h)] for h in (ARROW_TOP - ARROW_TRIGGER, -AREA_DEPTH)])
+    inv = np.linalg.inv(np.array(node["matrix"]))
+    return (points @ COLUMN_FACE.m + COLUMN_FACE.o) @ inv[:3, :3].T + inv[:3, 3]
 
 
 # --- Textures --------------------------------------------------------------------------------------
@@ -1973,6 +2052,8 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     with open(os.path.join(SOURCE, "nodes.json"), encoding="utf-8") as fh:
         nodes = json.load(fh)
+    # Both arrow buttons sit in the space of the original's only one.
+    nodes["Select P1"] = nodes["Select P2"] = nodes["Select"]
     for p in (1, 2):
         build_body(p)
         build_controls(p)
@@ -2013,12 +2094,22 @@ def main():
     # Shape space of the "Solid" body, which sits at the cabinet's origin.
     index.append({"node": "Solid", "vertices": solid.size // 3, "indices": 0, "offset": sum(map(len, blobs))})
     blobs.append(solid.astype("<f4").tobytes())
+    for name, area in (("Button Area", button_area()), ("Select P1 Area", arrow_area(1, nodes["Select"])), ("Select P2 Area", arrow_area(-1, nodes["Select"]))):
+        index.append({"node": name, "vertices": len(area), "indices": 0, "offset": sum(map(len, blobs))})
+        blobs.append(area.astype("<f4").tobytes())
     # Triangles of both clear plates, x right and y up on the face, origin between the rings' middles.
     outline = [Vector((u, -v, 0)) for u, v in COVER_PLATE[0]]
     plate_points = np.array([outline[i][:] for t in tessellate_polygon([outline]) for i in t], "<f4")
     plate_points = np.vstack([plate_points + (f.o[0], 0, 0) for f in FACE.values()]).astype("<f4")
     index.append({"node": "Top Glass", "vertices": len(plate_points), "indices": 0, "offset": sum(map(len, blobs))})
     blobs.append(plate_points.tobytes())
+    # Printed front of the sign: x, y, and the place in its picture.
+    edge, picture = logo_sign()
+    edge = offset(edge, -0.0004)
+    front = np.array([edge[i] for t in tessellate_polygon([[Vector((x, y, 0)) for x, y in edge]]) for i in t])
+    front = np.c_[front, picture(front)].astype("<f4")
+    index.append({"node": "Camera Sign", "vertices": len(front), "indices": 0, "offset": sum(map(len, blobs))})
+    blobs.append(front.tobytes())
     print("Solid", len(solid), "triangles; total visual", sum(i["indices"] for i in index) // 3 + sum(i["indices"] for i in index if i["node"] in {b + " P1" for b in BUTTONS}) // 3)
     with open(os.path.join(SOURCE, "meshes.bin"), "wb") as fh:
         fh.write(b"".join(blobs))

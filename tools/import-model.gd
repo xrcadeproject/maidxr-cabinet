@@ -19,8 +19,14 @@ func _init() -> void:
 		if entry.node == "Solid":
 			save_solid(data.slice(offset, offset + count * 12).to_float32_array())
 			continue
+		if entry.node.ends_with(" Area"):
+			save_area(entry.node, data.slice(offset, offset + count * 12).to_float32_array())
+			continue
 		if entry.node == "Top Glass":
 			save_glass(data.slice(offset, offset + count * 12).to_float32_array())
+			continue
+		if entry.node == "Camera Sign":
+			save_sign(data.slice(offset, offset + count * 16).to_float32_array())
 			continue
 		var values := data.slice(offset, offset + count * FLOATS * 4).to_float32_array()
 		offset += count * FLOATS * 4
@@ -91,6 +97,15 @@ func save_solid(values: PackedFloat32Array) -> void:
 	save(shape, "solid_shape.res")
 	print("Solid: ", faces.size() / 3, " triangles")
 
+func save_area(node: String, values: PackedFloat32Array) -> void:
+	var points := PackedVector3Array()
+	for i in range(0, values.size(), 3):
+		points.append(Vector3(values[i], values[i + 1], values[i + 2]))
+	var shape := ConvexPolygonShape3D.new()
+	shape.points = points
+	save(shape, node.to_lower().replace(" ", "_") + ".res")
+	print(node, ": ", points.size(), " corners")
+
 func save_glass(values: PackedFloat32Array) -> void:
 	var points := PackedVector3Array()
 	var normals := PackedVector3Array()
@@ -111,6 +126,29 @@ func save_glass(values: PackedFloat32Array) -> void:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	save(mesh, "top_glass.res")
 	print("Top Glass: ", points.size() / 3, " triangles")
+
+func save_sign(values: PackedFloat32Array) -> void:
+	var points := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var normals := PackedVector3Array()
+	for i in range(0, values.size(), 12):
+		var order := [i, i + 4, i + 8]
+		var a := Vector2(values[i], values[i + 1])
+		if (Vector2(values[i + 4], values[i + 5]) - a).cross(Vector2(values[i + 8], values[i + 9]) - a) > 0.0:
+			order.reverse()
+		for k in order:
+			points.append(Vector3(values[k], values[k + 1], 0))
+			uv.append(Vector2(values[k + 2], values[k + 3]))
+			normals.append(Vector3.BACK)
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_TEX_UV] = uv
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	save(mesh, "camera_sign.res")
+	print("Camera Sign: ", points.size() / 3, " triangles")
 
 func save(resource: Resource, file: String) -> void:
 	var error := ResourceSaver.save(resource, TARGET + file, ResourceSaver.FLAG_COMPRESS)

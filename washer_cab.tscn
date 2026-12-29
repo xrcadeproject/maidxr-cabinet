@@ -10,7 +10,10 @@
 [ext_resource type="Script" path="res://mods/washer/scripts/screens.gd" id="8_maidisp"]
 [ext_resource type="Texture2D" path="res://mods/washer/textures/WasherIdle.png" id="9_idle"]
 [ext_resource type="Material" path="res://mods/washer/materials/washer_floor_mat_material.tres" id="mat_washer_floor_mat"]
-[ext_resource type="Material" path="res://mods/washer/materials/washer_camera_plate_material.tres" id="mat_camera_plate"]
+[ext_resource type="Material" path="res://mods/washer/materials/washer_camera_sign_material.tres" id="mat_camera_sign"]
+[ext_resource type="ArrayMesh" path="res://mods/washer/meshes/camera_sign.res" id="mesh_camera_sign"]
+[ext_resource type="Shader" path="res://mods/washer/materials/washer_camera_light.gdshader" id="shader_camera_light"]
+[ext_resource type="Script" path="res://mods/washer/scripts/camera_light.gd" id="camera_light"]
 [ext_resource type="Script" uid="uid://cclu2bvt4fl1v" path="res://Scripts/Serial/SerialEndpoint.cs" id="7_serial"]
 [ext_resource type="Script" path="res://mods/washer/scripts/glow.gd" id="15_glow"]
 [ext_resource type="Script" path="res://Scripts/Api/GameSerialPort.cs" id="api_port"]
@@ -48,7 +51,12 @@
 [ext_resource type="ArrayMesh" path="res://mods/washer/meshes/buttons_base_p2.res" id="mesh_buttons_base_p2"]
 [ext_resource type="ArrayMesh" path="res://mods/washer/meshes/ring_p2.res" id="mesh_ring_p2"]
 [ext_resource type="ArrayMesh" path="res://mods/washer/meshes/side_box_front.res" id="mesh_side_box_front"]
-[ext_resource type="ArrayMesh" path="res://mods/washer/meshes/select.res" id="mesh_select"]
+[ext_resource type="ArrayMesh" path="res://mods/washer/meshes/select_p1.res" id="mesh_select_p1"]
+[ext_resource type="ArrayMesh" path="res://mods/washer/meshes/select_p2.res" id="mesh_select_p2"]
+[ext_resource type="Shape3D" path="res://mods/washer/meshes/select_p1_area.res" id="area_select_p1"]
+[ext_resource type="Shape3D" path="res://mods/washer/meshes/select_p2_area.res" id="area_select_p2"]
+[ext_resource type="Shape3D" path="res://mods/washer/meshes/button_area.res" id="area_button"]
+[ext_resource type="Script" path="res://mods/washer/scripts/button_motion.gd" id="button_motion"]
 [ext_resource type="ArrayMesh" path="res://mods/washer/meshes/display_p1.res" id="mesh_display_p1"]
 [ext_resource type="ArrayMesh" path="res://mods/washer/meshes/display_p2.res" id="mesh_display_p2"]
 [ext_resource type="Script" path="res://mods/washer/scripts/reflections.gd" id="refl_script"]
@@ -58,14 +66,16 @@
 [ext_resource type="Material" path="res://mods/washer/materials/washer_glass_material.tres" id="mat_washer_glass"]
 
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_camera_light"]
+resource_local_to_scene = true
+shader = ExtResource("shader_camera_light")
+
+[sub_resource type="QuadMesh" id="QuadMesh_camera_light"]
+material = SubResource("ShaderMaterial_camera_light")
+size = Vector2(0.12, 0.12)
+
 [sub_resource type="QuadMesh" id="QuadMesh_top_screen"]
 size = Vector2(0.523, 0.217917)
-
-[sub_resource type="QuadMesh" id="QuadMesh_camera_plate"]
-size = Vector2(0.21, 0.105)
-
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_h3nkn"]
-points = PackedVector3Array(-0.0217108, 0.00225553, 0.0438857, 0.00982508, -0.0196857, -0.0438857, 0.0115, -0.0184943, -0.0412564, 0.00982508, 0.0200857, -0.0438857, -0.0230822, 0.000885177, -0.0438857, 0.00982508, -0.0196857, 0.0438857, 0.0115, 0.0188943, 0.0412564, -0.0203394, -0.00322589, 0.0438857, 0.00982508, 0.0200857, 0.0438857, -0.0203394, -0.00322589, -0.0438857, 0.0115, -0.0184943, 0.0412564, 0.0115, 0.0188943, -0.0412564, 0.00159651, -0.0155708, -0.0438857, -0.0217108, 0.00225553, -0.0438857, 0.00159651, -0.0155708, 0.0438857, -0.0230822, 0.000885177, 0.0438857, -0.00251778, 0.0132262, -0.0438857, -0.00251778, 0.0132262, 0.0438857)
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_m27kr"]
 points = PackedVector3Array(-0.0227012, 0.241544, 0.0780787, 0.0552101, 0.241544, 0.0175129, -0.070261, 0.241544, -0.0389864, -0.0227012, -0.246747, 0.0780787, 0.0552224, -0.246747, 0.0175129, 0.054424, 0.241544, -0.0047707, 0.0251658, 0.241544, -0.0521551, -0.070261, -0.246747, -0.0389864, 0.054424, -0.246747, -0.0047707, 0.040409, 0.241544, -0.0364623, 0.0251658, -0.246747, -0.0521551, 0.040409, -0.246747, -0.0364623)
@@ -168,30 +178,6 @@ points = PackedVector3Array(-0.0239372, -0.244069, -0.0239372, -0.0239372, -0.24
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_5uk4i"]
 points = PackedVector3Array(-0.0239372, -0.244069, -0.0239372, -0.0239372, -0.244069, 0.0239372, -0.0239372, 0.244269, -0.0239372, 0.0239372, -0.244069, -0.0239372, 0.0239372, -0.244069, 0.0239372, -0.0239372, 0.244269, 0.0239372, 0.0239372, 0.244269, -0.0239372, 0.0239372, 0.244269, 0.0239372)
-
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_hh61t"]
-points = PackedVector3Array(-0.0805857, -0.193074, 0.00195555, -0.0180327, -0.193074, -0.085201, -0.00207378, -0.193074, 0.0804678, -0.00207378, 0.168319, 0.080484, -0.0805857, 0.168319, 0.00195555, -0.0180327, 0.20985, -0.085201, 0.08527, -0.193074, 0.0181089, 0.08527, 0.20985, 0.0181089)
-
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_vwfll"]
-points = PackedVector3Array(0.047486, -0.193074, 0.0731002, -0.0583725, -0.193074, 0.0554388, 0.0474964, -0.193074, -0.0729961, 0.0474964, 0.20985, -0.0729961, 0.047486, 0.20985, 0.0730859, -0.0583725, 0.168319, 0.0554388, -0.0583725, -0.193074, -0.0556064, -0.0583725, 0.168319, -0.0556064)
-
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_76ppx"]
-points = PackedVector3Array(-0.0181251, 0.20985, 0.08527, 0.085201, 0.20985, -0.0180327, -0.00197177, 0.168319, -0.0805857, -0.080484, 0.168319, -0.00207376, -0.0181251, -0.193074, 0.08527, 0.085201, -0.193074, -0.0180327, -0.00197177, -0.193074, -0.0805857, -0.080484, -0.193074, -0.00207376)
-
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_p4c6t"]
-points = PackedVector3Array(-0.0731002, -0.193074, 0.0474861, -0.0554531, -0.193074, -0.0583725, 0.072996, -0.193074, 0.0474861, 0.072996, 0.20985, 0.0474965, -0.0731002, 0.20985, 0.0474861, -0.0554531, 0.168319, -0.0583725, 0.055592, -0.193074, -0.0583725, 0.055592, 0.168319, -0.0583725)
-
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_rsli4"]
-points = PackedVector3Array(-0.08527, -0.193074, -0.0181251, 0.00205753, -0.193074, -0.080484, 0.0180164, -0.193074, 0.085201, -0.08527, 0.20985, -0.0181251, 0.00205753, 0.168319, -0.080484, 0.0805857, 0.168319, -0.00197174, 0.0805695, -0.193074, -0.00197174, 0.0180164, 0.20985, 0.085201)
-
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_rx71p"]
-points = PackedVector3Array(-0.0474964, 0.20985, 0.0729817, -0.0474964, 0.20985, -0.0731002, -0.0474964, -0.193074, 0.0729817, 0.0583622, 0.168319, 0.055592, 0.0583725, 0.168319, -0.0554531, -0.0474964, -0.193074, -0.0731002, 0.0583622, -0.193074, 0.055592, 0.0583725, -0.193074, -0.0554531)
-
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_gt3lt"]
-points = PackedVector3Array(0.00195558, 0.168319, 0.0805857, 0.080484, 0.168319, 0.00205754, 0.0181089, 0.20985, -0.08527, -0.085201, 0.20985, 0.0180165, -0.085201, -0.193074, 0.0180165, 0.00195558, -0.193074, 0.0805695, 0.080484, -0.193074, 0.00205754, 0.0181089, -0.193074, -0.08527)
-
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_h2b11"]
-points = PackedVector3Array(-0.072996, -0.193074, -0.0474964, -0.0556064, -0.193074, 0.0583621, -0.072996, 0.20985, -0.0474964, 0.0731002, -0.193074, -0.0474964, 0.0554388, -0.193074, 0.0583725, -0.0556064, 0.168319, 0.0583621, 0.0730859, 0.20985, -0.0474964, 0.0554388, 0.168319, 0.0583725)
 
 [sub_resource type="Resource" id="Resource_touch_p1"]
 script = ExtResource("7_serial")
@@ -424,23 +410,28 @@ mesh = ExtResource("mesh_side_box_front")
 surface_material_override/0 = ExtResource("mat_washer_cab")
 
 
-[node name="Select" type="MeshInstance3D" parent="Side Box Front" unique_id=610733339]
+[node name="Select" type="Node3D" parent="Side Box Front" unique_id=610733339]
 transform = Transform3D(0.627908, 0, 0, 0, 0.939504, 0.342538, 0, -0.342538, 0.939504, -0.0177625, 0.326485, 0.231758)
-mesh = ExtResource("mesh_select")
-surface_material_override/0 = ExtResource("mat_washer_cab")
 
 [node name="Area3D" type="Area3D" parent="Side Box Front/Select" unique_id=2076200238]
 script = ExtResource("6_1jek3")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Side Box Front/Select/Area3D" unique_id=555770590]
-shape = SubResource("ConvexPolygonShape3D_h3nkn")
+shape = ExtResource("area_select_p1")
 
 [node name="P2" type="Area3D" parent="Side Box Front/Select"]
-transform = Transform3D(-1, 0, 0, 0, -1, 0, 0, 0, 1, 0.0566, 0, 0)
 script = ExtResource("6_1jek3")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Side Box Front/Select/P2"]
-shape = SubResource("ConvexPolygonShape3D_h3nkn")
+shape = ExtResource("area_select_p2")
+
+[node name="Cap P1" type="MeshInstance3D" parent="Side Box Front/Select"]
+mesh = ExtResource("mesh_select_p1")
+surface_material_override/0 = ExtResource("mat_washer_cab")
+
+[node name="Cap P2" type="MeshInstance3D" parent="Side Box Front/Select"]
+mesh = ExtResource("mesh_select_p2")
+surface_material_override/0 = ExtResource("mat_washer_cab")
 
 [node name="Touch Hitbox P1" type="Node3D" parent="." unique_id=1603144408]
 transform = Transform3D(1, 0, 0, 0, 0.34202, -0.939693, 0, 0.939693, 0.34202, -0.515, 1.21658, 0.0166245)
@@ -1064,151 +1055,151 @@ shape = SubResource("ConvexPolygonShape3D_5uk4i")
 transform = Transform3D(1, 0, 0, 0, 0.34202, -0.939693, 0, 0.939693, 0.34202, -0.515, 1.212189, 0.011866)
 
 [node name="Button Hitbox 1" type="Area3D" parent="Button Hitbox P1" unique_id=1476067830]
-transform = Transform3D(0.92388, 0, 0.382684, 0, 1, 0, -0.382684, 0, 0.92388, 0.124573, -0.0104674, -0.29818)
+transform = Transform3D(0.92388, 0, -0.382683, 0, 1, 0, 0.382683, 0, 0.92388, 0.000000, 0.158386, 0.000000)
 monitorable = false
 script = ExtResource("6_1jek3")
 Key = 87
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Button Hitbox P1/Button Hitbox 1" unique_id=1618461683]
-shape = SubResource("ConvexPolygonShape3D_hh61t")
+shape = ExtResource("area_button")
 
 [node name="Button Hitbox 2" type="Area3D" parent="Button Hitbox P1" unique_id=1995134610]
-transform = Transform3D(0.92388, 0, 0.382684, 0, 1, 0, -0.382684, 0, 0.92388, 0.299379, -0.0104688, -0.122233)
+transform = Transform3D(0.382683, 0, -0.92388, 0, 1, 0, 0.92388, 0, 0.382683, 0.000000, 0.158386, 0.000000)
 monitorable = false
 script = ExtResource("6_1jek3")
 Key = 69
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Button Hitbox P1/Button Hitbox 2" unique_id=1279560676]
-shape = SubResource("ConvexPolygonShape3D_vwfll")
+shape = ExtResource("area_button")
 
 [node name="Button Hitbox 3" type="Area3D" parent="Button Hitbox P1" unique_id=654316081]
-transform = Transform3D(0.92388, 0, 0.382684, 0, 1, 0, -0.382684, 0, 0.92388, 0.298331, -0.0104673, 0.124353)
+transform = Transform3D(-0.382683, 0, -0.92388, 0, 1, 0, 0.92388, 0, -0.382683, 0.000000, 0.158386, 0.000000)
 monitorable = false
 script = ExtResource("6_1jek3")
 Key = 68
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Button Hitbox P1/Button Hitbox 3" unique_id=528892139]
-shape = SubResource("ConvexPolygonShape3D_76ppx")
+shape = ExtResource("area_button")
 
 [node name="Button Hitbox 4" type="Area3D" parent="Button Hitbox P1" unique_id=1937545839]
-transform = Transform3D(0.92388, 0, 0.382684, 0, 1, 0, -0.382684, 0, 0.92388, 0.121612, -0.0104681, 0.29967)
+transform = Transform3D(-0.92388, 0, -0.382683, 0, 1, 0, 0.382683, 0, -0.92388, 0.000000, 0.158386, 0.000000)
 monitorable = false
 script = ExtResource("6_1jek3")
 Key = 67
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Button Hitbox P1/Button Hitbox 4" unique_id=575769920]
-shape = SubResource("ConvexPolygonShape3D_p4c6t")
+shape = ExtResource("area_button")
 
 [node name="Button Hitbox 5" type="Area3D" parent="Button Hitbox P1" unique_id=1554093904]
-transform = Transform3D(0.92388, 0, 0.382684, 0, 1, 0, -0.382684, 0, 0.92388, -0.125841, -0.0104672, 0.299114)
+transform = Transform3D(-0.92388, 0, 0.382683, 0, 1, 0, -0.382683, 0, -0.92388, 0.000000, 0.158386, 0.000000)
 monitorable = false
 script = ExtResource("6_1jek3")
 Key = 88
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Button Hitbox P1/Button Hitbox 5" unique_id=465302146]
-shape = SubResource("ConvexPolygonShape3D_rsli4")
+shape = ExtResource("area_button")
 
 [node name="Button Hitbox 6" type="Area3D" parent="Button Hitbox P1" unique_id=1797064740]
-transform = Transform3D(0.92388, 0, 0.382684, 0, 1, 0, -0.382684, 0, 0.92388, -0.298886, -0.0104655, 0.122883)
+transform = Transform3D(-0.382683, 0, 0.92388, 0, 1, 0, -0.92388, 0, -0.382683, 0.000000, 0.158386, 0.000000)
 monitorable = false
 script = ExtResource("6_1jek3")
 Key = 90
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Button Hitbox P1/Button Hitbox 6" unique_id=1295979468]
-shape = SubResource("ConvexPolygonShape3D_rx71p")
+shape = ExtResource("area_button")
 
 [node name="Button Hitbox 7" type="Area3D" parent="Button Hitbox P1" unique_id=866201785]
-transform = Transform3D(0.92388, 0, 0.382684, 0, 1, 0, -0.382684, 0, 0.92388, -0.299144, -0.0104662, -0.123436)
+transform = Transform3D(0.382683, 0, 0.92388, 0, 1, 0, -0.92388, 0, 0.382683, 0.000000, 0.158386, 0.000000)
 monitorable = false
 script = ExtResource("6_1jek3")
 Key = 65
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Button Hitbox P1/Button Hitbox 7" unique_id=1676069413]
-shape = SubResource("ConvexPolygonShape3D_gt3lt")
+shape = ExtResource("area_button")
 
 [node name="Button Hitbox 8" type="Area3D" parent="Button Hitbox P1" unique_id=591395117]
-transform = Transform3D(0.92388, 0, 0.382684, 0, 1, 0, -0.382684, 0, 0.92388, -0.124777, -0.0104695, -0.299805)
+transform = Transform3D(0.92388, 0, 0.382683, 0, 1, 0, -0.382683, 0, 0.92388, 0.000000, 0.158386, 0.000000)
 monitorable = false
 script = ExtResource("6_1jek3")
 Key = 81
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Button Hitbox P1/Button Hitbox 8" unique_id=1030975636]
-shape = SubResource("ConvexPolygonShape3D_h2b11")
+shape = ExtResource("area_button")
 
 [node name="Button Hitbox P2" type="Node3D" parent="." unique_id=394589611]
 transform = Transform3D(1, 0, 0, 0, 0.34202, -0.939693, 0, 0.939693, 0.34202, 0.515, 1.212204, 0.011918)
 
 [node name="Button Hitbox 1" type="Area3D" parent="Button Hitbox P2" unique_id=1666458442]
-transform = Transform3D(0.92388, 0, 0.382684, 0, 1, 0, -0.382684, 0, 0.92388, 0.124573, -0.0104674, -0.29818)
+transform = Transform3D(0.92388, 0, -0.382683, 0, 1, 0, 0.382683, 0, 0.92388, 0.000000, 0.158332, -0.000004)
 monitorable = false
 script = ExtResource("6_1jek3")
 Key = 104
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Button Hitbox P2/Button Hitbox 1" unique_id=188821248]
-shape = SubResource("ConvexPolygonShape3D_hh61t")
+shape = ExtResource("area_button")
 
 [node name="Button Hitbox 2" type="Area3D" parent="Button Hitbox P2" unique_id=618441237]
-transform = Transform3D(0.92388, 0, 0.382684, 0, 1, 0, -0.382684, 0, 0.92388, 0.299379, -0.0104688, -0.122233)
+transform = Transform3D(0.382683, 0, -0.92388, 0, 1, 0, 0.92388, 0, 0.382683, 0.000000, 0.158332, -0.000004)
 monitorable = false
 script = ExtResource("6_1jek3")
 Key = 105
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Button Hitbox P2/Button Hitbox 2" unique_id=2140815439]
-shape = SubResource("ConvexPolygonShape3D_vwfll")
+shape = ExtResource("area_button")
 
 [node name="Button Hitbox 3" type="Area3D" parent="Button Hitbox P2" unique_id=961269053]
-transform = Transform3D(0.92388, 0, 0.382684, 0, 1, 0, -0.382684, 0, 0.92388, 0.298331, -0.0104673, 0.124353)
+transform = Transform3D(-0.382683, 0, -0.92388, 0, 1, 0, 0.92388, 0, -0.382683, 0.000000, 0.158332, -0.000004)
 monitorable = false
 script = ExtResource("6_1jek3")
 Key = 102
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Button Hitbox P2/Button Hitbox 3" unique_id=320140896]
-shape = SubResource("ConvexPolygonShape3D_76ppx")
+shape = ExtResource("area_button")
 
 [node name="Button Hitbox 4" type="Area3D" parent="Button Hitbox P2" unique_id=1496824315]
-transform = Transform3D(0.92388, 0, 0.382684, 0, 1, 0, -0.382684, 0, 0.92388, 0.121612, -0.0104681, 0.29967)
+transform = Transform3D(-0.92388, 0, -0.382683, 0, 1, 0, 0.382683, 0, -0.92388, 0.000000, 0.158332, -0.000004)
 monitorable = false
 script = ExtResource("6_1jek3")
 Key = 99
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Button Hitbox P2/Button Hitbox 4" unique_id=2143509021]
-shape = SubResource("ConvexPolygonShape3D_p4c6t")
+shape = ExtResource("area_button")
 
 [node name="Button Hitbox 5" type="Area3D" parent="Button Hitbox P2" unique_id=1012341998]
-transform = Transform3D(0.92388, 0, 0.382684, 0, 1, 0, -0.382684, 0, 0.92388, -0.125841, -0.0104672, 0.299114)
+transform = Transform3D(-0.92388, 0, 0.382683, 0, 1, 0, -0.382683, 0, -0.92388, 0.000000, 0.158332, -0.000004)
 monitorable = false
 script = ExtResource("6_1jek3")
 Key = 98
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Button Hitbox P2/Button Hitbox 5" unique_id=1132018451]
-shape = SubResource("ConvexPolygonShape3D_rsli4")
+shape = ExtResource("area_button")
 
 [node name="Button Hitbox 6" type="Area3D" parent="Button Hitbox P2" unique_id=94487235]
-transform = Transform3D(0.92388, 0, 0.382684, 0, 1, 0, -0.382684, 0, 0.92388, -0.298886, -0.0104655, 0.122883)
+transform = Transform3D(-0.382683, 0, 0.92388, 0, 1, 0, -0.92388, 0, -0.382683, 0.000000, 0.158332, -0.000004)
 monitorable = false
 script = ExtResource("6_1jek3")
 Key = 97
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Button Hitbox P2/Button Hitbox 6" unique_id=256083768]
-shape = SubResource("ConvexPolygonShape3D_rx71p")
+shape = ExtResource("area_button")
 
 [node name="Button Hitbox 7" type="Area3D" parent="Button Hitbox P2" unique_id=616208876]
-transform = Transform3D(0.92388, 0, 0.382684, 0, 1, 0, -0.382684, 0, 0.92388, -0.299144, -0.0104662, -0.123436)
+transform = Transform3D(0.382683, 0, 0.92388, 0, 1, 0, -0.92388, 0, 0.382683, 0.000000, 0.158332, -0.000004)
 monitorable = false
 script = ExtResource("6_1jek3")
 Key = 100
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Button Hitbox P2/Button Hitbox 7" unique_id=2014166706]
-shape = SubResource("ConvexPolygonShape3D_gt3lt")
+shape = ExtResource("area_button")
 
 [node name="Button Hitbox 8" type="Area3D" parent="Button Hitbox P2" unique_id=547432671]
-transform = Transform3D(0.92388, 0, 0.382684, 0, 1, 0, -0.382684, 0, 0.92388, -0.124777, -0.0104695, -0.299805)
+transform = Transform3D(0.92388, 0, 0.382683, 0, 1, 0, -0.382683, 0, 0.92388, 0.000000, 0.158332, -0.000004)
 monitorable = false
 script = ExtResource("6_1jek3")
 Key = 103
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Button Hitbox P2/Button Hitbox 8" unique_id=1713974973]
-shape = SubResource("ConvexPolygonShape3D_h2b11")
+shape = ExtResource("area_button")
 
 [node name="GameCapture" type="Node" parent="." unique_id=1471350331]
 script = ExtResource("5_m3qyu")
@@ -1329,17 +1320,28 @@ top_screen_p2 = NodePath("../Top Screen P2")
 display_material = ExtResource("3_em3hs")
 idle_texture = ExtResource("9_idle")
 
-[node name="Camera Plate Artwork" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9745, -0.0093)
+[node name="Camera Sign" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.979, -0.0093)
 cast_shadow = 0
-mesh = SubResource("QuadMesh_camera_plate")
-surface_material_override/0 = ExtResource("mat_camera_plate")
+mesh = ExtResource("mesh_camera_sign")
+surface_material_override/0 = ExtResource("mat_camera_sign")
 
 [node name="GameCamera" type="Node3D" parent="."]
 transform = Transform3D(-1, 0, 0, 0, 0.927184, 0.374607, 0, 0.374607, -0.927184, 0, 1.8362, 0.0067)
 script = ExtResource("16_gamecamera")
 Fov = 82.0
 HideOtherCameras = true
+
+[node name="Button Motion" type="Node" parent="."]
+script = ExtResource("button_motion")
+
+[node name="Camera Light" type="MeshInstance3D" parent="." node_paths=PackedStringArray("camera")]
+transform = Transform3D(1, 0, 0, 0, 0.7682, -0.6402, 0, 0.6402, 0.7682, 0.0532, 1.86270, 0.03171)
+visible = false
+cast_shadow = 0
+mesh = SubResource("QuadMesh_camera_light")
+script = ExtResource("camera_light")
+camera = NodePath("../GameCamera")
 
 [node name="CardReader" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.93969, 0.34202, 0, -0.34202, 0.93969, 0, 1.22325, 0.14951)

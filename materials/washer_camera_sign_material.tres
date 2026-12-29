@@ -1,9 +1,9 @@
 [gd_resource type="StandardMaterial3D" format=3]
 
-[ext_resource type="Texture2D" path="res://mods/washer/textures/WasherCab_FloorMat.png" id="1_art"]
+[ext_resource type="Texture2D" path="res://mods/washer/textures/WasherCab_Logo.png" id="1_art"]
 
 [resource]
-resource_name = "CameraPlateArtwork"
+resource_name = "CameraSign"
 albedo_texture = ExtResource("1_art")
 metallic = 0.0
 specular_mode = 2

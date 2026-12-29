@@ -2,6 +2,8 @@ extends Node
 ## The cabinet's settings: touch, side buttons, and everything about how it looks. The page itself is the node Settings.
 
 const Glow := preload("res://mods/washer/scripts/glow.gd")
+const ButtonMotion := preload("res://mods/washer/scripts/button_motion.gd")
+const CameraLight := preload("res://mods/washer/scripts/camera_light.gd")
 const LightBoard := preload("res://mods/washer/scripts/light_board.gd")
 const Screens := preload("res://mods/washer/scripts/screens.gd")
 
@@ -10,6 +12,8 @@ const Screens := preload("res://mods/washer/scripts/screens.gd")
 @onready var _fit: GameCircleFit = $"../CircleFit"
 @onready var _glow: Glow = $"../Glow"
 @onready var _camera: GameCamera = $"../GameCamera"
+@onready var _camera_light: CameraLight = $"../Camera Light"
+@onready var _button_motion: ButtonMotion = $"../Button Motion"
 @onready var _probe: ReflectionProbe = $"../Reflections"
 @onready var _boards: Array[LightBoard] = [$"../LightSerial P1", $"../LightSerial P2"]
 # The arrow buttons on the side box: blue is player 1, red is player 2.
@@ -84,6 +88,7 @@ func _add_rows() -> void:
 	_page.AddNumber("touch_offset_mm", "Touch height", 0, -20, 30, 1, "mm")
 	_page.SetHint("touch_offset_mm", "Higher reacts before the hand reaches the glass.")
 	_page.AddRows("hands")
+	_page.AddBool("button_motion", "Buttons move when pressed", true)
 	_page.AddFold("Vibration")
 	_page.AddVibration("glass", "Touching the screen")
 	_page.AddVibration("button", "Pressing a button")
@@ -125,6 +130,8 @@ func _apply() -> void:
 	_glow.set_master(lights_on)
 
 	_camera.Enabled = _page.GetValue("camera")
+	_camera_light.allowed = _page.GetValue("lights")
+	_button_motion.enabled = _page.GetValue("button_motion")
 	_probe.intensity = _probe_intensity * _page.GetValue("reflections")
 
 	_screens.apply_textures()

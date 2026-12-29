@@ -8,7 +8,8 @@ This cabinet is based on [MaiDXR](https://github.com/xiaopeng12138/MaiDXR), the 
 |---|---|
 | Cabinet model | `source/WasherCab.glb`. The detailed meshes in `meshes/` are built after it, see `tools/build-model.py` |
 | Artwork of the cabinet body, unchanged | `WasherCab_BodyP1Texture` and `WasherCab_BodyP2Texture` in `textures/` |
-| Artwork of the floor mat, also on the plate above the camera | `textures/WasherCab_FloorMat.png` |
+| Artwork of the floor mat | `textures/WasherCab_FloorMat.png` |
+| Logo on the sign above the camera, from `MaiDXR_Idle.psd` | `textures/WasherCab_Logo.png` |
 | Logo on the idle screen | `textures/WasherIdle.png` |
 
 People who made MaiDXR what it is:

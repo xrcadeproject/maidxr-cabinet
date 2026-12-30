@@ -192,6 +192,7 @@ func _place_pictures() -> void:
 func _place_layers() -> void:
 	var two := shows_two_players()
 	depth.LayerArea = layer_area(Vector2(capture.get_frame_size()), two)
+	depth.set(&"TwoPlayers", two) # an XRCade without it ignores this
 	layers_p1.Region = Rect2(0, 0, 0.5, 1) if two else WHOLE
 	layers_p2.Region = Rect2(0.5, 0, 0.5, 1) if two else WHOLE
 

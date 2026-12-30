@@ -153,4 +153,5 @@ func _apply_depth() -> void:
 	var total: float = (_page.GetValue("effect_3d_depth") / 100.0) if _page.GetValue("effect_3d") else 0.0
 	for screen: Node in _layers:
 		screen.TotalDepth = total
+	_depth.set(&"TwoPlayers", _screens.shows_two_players())
 	_depth.Mode = 3 if total > 0.0 and _screens.shows_own_game() else 0
